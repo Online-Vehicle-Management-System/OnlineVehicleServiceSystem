@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard – AutoCare Pro</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        .welcome-banner {
+            background: linear-gradient(135deg, #0f4c81 0%, #1a6bb5 60%, #f97316 100%);
+            border-radius: 16px;
+            padding: 30px 32px;
+            color: #fff;
+            margin-bottom: 28px;
+            display: flex; align-items: center; justify-content: space-between;
+            overflow: hidden; position: relative;
+        }
+        .welcome-banner::before {
+            content: '🚗';
+            position: absolute; right: 120px; top: -10px;
+            font-size: 100px; opacity: 0.1;
+        }
+        .welcome-banner h1 { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+        .welcome-banner p { font-size: 14px; opacity: 0.85; }
+        .welcome-badge { background: rgba(255,255,255,0.2); border-radius: 30px; padding: 8px 20px; font-size: 13px; font-weight: 600; border: 1px solid rgba(255,255,255,0.3); }
+
+        .recent-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+        @media(max-width:900px){ .recent-grid { grid-template-columns: 1fr; } }
+
+        .timeline { display: flex; flex-direction: column; gap: 14px; }
+        .tl-item { display: flex; gap: 14px; align-items: flex-start; }
+        .tl-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--primary); margin-top: 5px; flex-shrink: 0; box-shadow: 0 0 0 3px rgba(15,76,129,0.15); }
+        .tl-dot.orange { background: var(--accent); box-shadow: 0 0 0 3px rgba(249,115,22,0.15); }
+        .tl-dot.green { background: var(--success); box-shadow: 0 0 0 3px rgba(34,197,94,0.15); }
+        .tl-info p { font-size: 14px; font-weight: 600; }
+        .tl-info small { font-size: 12px; color: var(--text-muted); }
+
+        .quick-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 28px; }
+        .qa-btn {
+            background: p;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 20px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            color: var(--text);
+            display: block;
+        }
+        .qa-btn:hover { border-color: var(--primary); background: #eff6ff; transform: translateY(-2px); box-shadow: var(--shadow); }
+        .qa-btn .qa-icon { font-size: 28px; margin-bottom: 8px; }
+        .qa-btn p { font-size: 13px; font-weight: 600; }
+    </style>
+</head>
+<body>
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <div class="logo-icon">🚘</div>
+        <h2>AutoCare Pro</h2>
+        <p>Vehicle Service System</p>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="nav-section">Main</div>
+        <a href="index.html" class="nav-item active"><span class="nav-icon">📊</span>Dashboard</a>
+        <div class="nav-section">Management</div>
+        <a href="customer.html" class="nav-item"><span class="nav-icon">👥</span>Customers</a>
+        <a href="fleet.html" class="nav-item"><span class="nav-icon">🚗</span>Vehicles</a>
+        <a href="service.html" class="nav-item"><span class="nav-icon">🔧</span>Services</a>
+        <a href="booking.html" class="nav-item"><span class="nav-icon">📅</span>Bookings</a>
+        <a href="finance.html" class="nav-item"><span class="nav-icon">💳</span>Invoices</a>
+        <a href="feedback.html" class="nav-item"><span class="nav-icon">⭐</span>Feedback</a>
+        <div class="nav-section">Account</div>
+        <a href="dashboard.html" class="nav-item"><span class="nav-icon">⚙️</span>Settings</a>
+    </nav>
+    <div class="sidebar-footer">
+        <a href="login.html" onclick="Auth.logout();return false;"><span>🚪</span> Logout</a>
+    </div>
+</aside>
+
+<div class="main">
+    <header class="topbar">
+        <div class="topbar-left">
+            <h1>Dashboard</h1>
+            <p id="greeting">Welcome back!</p>
+        </div>
+        <div class="topbar-right">
+            <span id="todayDate" style="font-size:13px;color:var(--text-muted)"></span>
+            <div class="avatar" id="userAvatar">A</div>
+        </div>
+    </header>
+
+    <div class="page-content">
+
+        <div class="welcome-banner">
+            <div>
+                <h1 id="welcomeName">Welcome, Admin! 👋</h1>
+                <p>Here's what's happening in your service center today.</p>
+            </div>
+            <div class="welcome-badge">Vehicle Service</div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <!-- Quick Actions -->
+        <div style="margin-bottom:16px;"><strong>Quick Actions</strong></div>
+        <div class="quick-actions">
+            <a href="booking.html" class="qa-btn"><div class="qa-icon">📅</div><p>New Booking</p></a>
+            <a href="customer.html" class="qa-btn"><div class="qa-icon">👤</div><p>Add Customer</p></a>
+            <a href="fleet.html" class="qa-btn"><div class="qa-icon">🚗</div><p>Add Vehicle</p></a>
+            <a href="service.html" class="qa-btn"><div class="qa-icon">🔧</div><p>Add Service</p></a>
+            <a href="finance.html" class="qa-btn"><div class="qa-icon">📄</div><p>New Invoice</p></a>
+            <a href="feedback.html" class="qa-btn"><div class="qa-icon">⭐</div><p>View Feedback</p></a>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="recent-grid">
+            <div class="card">
+                <div class="card-header">
+                    <div><h2>Recent Bookings</h2><p>Latest service appointments</p></div>
+                    <a href="booking.html" class="btn btn-outline btn-sm">View All</a>
+                </div>
+                <div class="card-body" id="recentBookings"></div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <div><h2>Activity Feed</h2><p>System events timeline</p></div>
+                </div>
+                <div class="card-body">
+                    <div class="timeline" id="activityFeed"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+    // Set greeting & date
+    const user = Auth.getCurrentUser();
+    if (user) {
+        document.getElementById('welcomeName').textContent = `Welcome, ${user.name}! 👋`;
+        document.getElementById('userAvatar').textContent = user.name[0];
+    }
+    const now = new Date();
+    document.getElementById('todayDate').textContent = now.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
+    document.getElementById('greeting').textContent = now.getHours() < 12 ? 'Good morning!' : now.getHours() < 17 ? 'Good afternoon!' : 'Good evening!';
+
+    // Stats
+    const customers = DB.get('customers');
+    const vehicles = DB.get('vehicles');
+    const bookings = DB.get('bookings');
+    const invoices = DB.get('invoices');
+    const services = DB.get('services');
+
+    const stats = [
+        { icon: '👥', label: 'Customers', value: customers.length, note: `${customers.filter(c=>c.role==='Vehicle Owner').length} vehicle owners`, cls:'blue' },
+        { icon: '🚗', label: 'Vehicles', value: vehicles.length, note: `${vehicles.filter(v=>v.status==='In Service').length} in service`, cls:'orange' },
+        { icon: '📅', label: 'Bookings', value: bookings.length, note: `${bookings.filter(b=>b.status==='Pending').length} pending`, cls:'purple' },
+        { icon: '🔧', label: 'Services', value: services.length, note: 'Available services', cls:'green' },
+        { icon: '💰', label: 'Revenue', value: 'Rs. '+invoices.reduce((a,i)=>a+Number(i.total||0),0).toLocaleString(), note: 'Total collected', cls:'red' },
+    ];
+
+    document.getElementById('statsGrid').innerHTML = stats.map(s => `
+  <div class="stat-card">
+    <div class="stat-icon ${s.cls}">${s.icon}</div>
+    <div class="stat-info">
+      <p>${s.label}</p>
+      <h3>${s.value}</h3>
+      <small>${s.note}</small>
+    </div>
+  </div>`).join('');
+
+    // Recent Bookings
+    const recentB = [...bookings].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).slice(0,4);
+    document.getElementById('recentBookings').innerHTML = recentB.length ? `<div class="timeline">${recentB.map(b=>`
+  <div class="tl-item">
+    <div class="tl-dot ${b.status==='Completed'?'green':b.status==='Confirmed'?'':b.status==='Cancelled'?'orange':''}"></div>
+    <div class="tl-info">
+      <p>${b.bookingNo} – ${b.customerName}</p>
+      <small>${b.service} · ${b.date} · <span class="badge badge-${b.status==='Completed'?'success':b.status==='Confirmed'?'info':b.status==='Cancelled'?'danger':'warning'}">${b.status}</span></small>
+    </div>
+  </div>`).join('')}</div>` : '<div class="empty-state"><div class="empty-icon">📅</div><p>No bookings yet</p></div>';
+
+    // Activity Feed
+    document.getElementById('activityFeed').innerHTML = `
+  <div class="tl-item"><div class="tl-dot green"></div><div class="tl-info"><p>System initialized</p><small>Demo data loaded</small></div></div>
+  <div class="tl-item"><div class="tl-dot"></div><div class="tl-info"><p>${customers.length} customers registered</p><small>In the system</small></div></div>
+  <div class="tl-item"><div class="tl-dot orange"></div><div class="tl-info"><p>${vehicles.length} vehicles tracked</p><small>Active fleet</small></div></div>
+  <div class="tl-item"><div class="tl-dot green"></div><div class="tl-info"><p>${invoices.filter(i=>i.status==='Paid').length} invoices paid</p><small>Payment collected</small></div></div>
+`;
+</script>
+</body>
+</html>

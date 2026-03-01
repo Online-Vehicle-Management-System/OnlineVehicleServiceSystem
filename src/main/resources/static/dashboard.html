@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings – AutoCare Pro</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<style>
+
+</style>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">🚘</div><h2>AutoCare Pro</h2><p>Vehicle Service System</p></div>
+    <nav class="sidebar-nav">
+        <div class="nav-section">Main</div>
+        <a href="index.html" class="nav-item"><span class="nav-icon">📊</span>Dashboard</a>
+        <div class="nav-section">Management</div>
+        <a href="customer.html" class="nav-item"><span class="nav-icon">👥</span>Customers</a>
+        <a href="fleet.html" class="nav-item"><span class="nav-icon">🚗</span>Vehicles</a>
+        <a href="service.html" class="nav-item"><span class="nav-icon">🔧</span>Services</a>
+        <a href="booking.html" class="nav-item"><span class="nav-icon">📅</span>Bookings</a>
+        <a href="finance.html" class="nav-item"><span class="nav-icon">💳</span>Invoices</a>
+        <a href="feedback.html" class="nav-item"><span class="nav-icon">⭐</span>Feedback</a>
+        <div class="nav-section">Account</div>
+        <a href="dashboard.html" class="nav-item active"><span class="nav-icon">⚙️</span>Settings</a>
+    </nav>
+    <div class="sidebar-footer"><a href="login.html" onclick="Auth.logout();return false;"><span>🚪</span> Logout</a></div>
+</aside>
+<div class="main">
+    <header class="topbar">
+        <div class="topbar-left"><h1>Settings</h1><p>Manage your account and system data</p></div>
+        <div class="topbar-right"><div class="avatar" id="userAvatar">A</div></div>
+    </header>
+    <div class="page-content">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+            <div class="card">
+                <div class="card-header"><h2>System Summary</h2></div>
+                <div class="card-body" id="summary"></div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h2>Data Management</h2></div>
+                <div class="card-body">
+                    <p style="font-size:14px;color:var(--text-muted);margin-bottom:16px">Export all data or reset the system to demo state.</p>
+                    <div style="display:flex;flex-direction:column;gap:10px">
+                        <button class="btn btn-outline" onclick="exportAll()">📥 Export All Data (CSV)</button>
+                        <button class="btn btn-danger" onclick="resetData()">🔄 Reset to Demo Data</button>
+                    </div>
+                    <div style="margin-top:20px;padding:14px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;font-size:13px;color:#92400e">
+                        ⚠️ Reset will delete all custom data and restore the original demo records.
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card" style="margin-top:0">
+            <div class="card-header"><h2>About This System</h2></div>
+        </div>
+    </div>
+</div>
+<script src="js/auth.js"></script>
+<script>
+    const user = Auth.getCurrentUser();
+    if(user) document.getElementById('userAvatar').textContent = user.name[0];
+    function renderSummary(){
+        const keys = ['customers','vehicles','services','bookings','invoices','feedbacks'];
+        const labels = { customers:'👥 Customers', vehicles:'🚗 Vehicles', services:'🔧 Services', bookings:'📅 Bookings', invoices:'💳 Invoices', feedbacks:'⭐ Feedback' };
+        document.getElementById('summary').innerHTML = `<div style="display:flex;flex-direction:column;gap:12px">`+keys.map(k=>{
+            const d=DB.get(k);
+            return `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--surface-alt);border-radius:8px"><span style="font-size:14px;font-weight:600">${labels[k]}</span><span style="font-size:18px;font-weight:800;color:var(--primary)">${d.length}</span></div>`;
+        }).join('')+`</div>`;
+    }
+    function exportAll(){
+        ['customers','vehicles','services','bookings','invoices','feedbacks'].forEach(k=>{
+            const d=DB.get(k);
+            if(d.length) exportToCSV(d,k);
+        });
+        showToast('All data exported!','success');
+    }
+    function resetData(){
+        if(!confirm('This will delete all your data and restore demo records. Continue?')) return;
+        ['customers','vehicles','services','bookings','invoices','feedbacks'].forEach(k=>localStorage.removeItem(k));
+        localStorage.removeItem('seeded');
+        seedDemoData();
+        showToast('System reset to demo data!','success');
+        setTimeout(()=>renderSummary(),500);
+    }
+    renderSummary();
+</script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customers – AutoCare Pro</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">🚘</div><h2>AutoCare Pro</h2><p>Vehicle Service System</p></div>
+    <nav class="sidebar-nav">
+        <div class="nav-section">Main</div>
+        <a href="index.html" class="nav-item"><span class="nav-icon">📊</span>Dashboard</a>
+        <div class="nav-section">Management</div>
+        <a href="customer.html" class="nav-item active"><span class="nav-icon">👥</span>Customers</a>
+        <a href="fleet.html" class="nav-item"><span class="nav-icon">🚗</span>Vehicles</a>
+        <a href="service.html" class="nav-item"><span class="nav-icon">🔧</span>Services</a>
+        <a href="booking.html" class="nav-item"><span class="nav-icon">📅</span>Bookings</a>
+        <a href="finance.html" class="nav-item"><span class="nav-icon">💳</span>Invoices</a>
+        <a href="feedback.html" class="nav-item"><span class="nav-icon">⭐</span>Feedback</a>
+    </nav>
+    <div class="sidebar-footer"><a href="login.html" onclick="Auth.logout();return false;"><span>🚪</span> Logout</a></div>
+</aside>
+
+<div class="main">
+    <header class="topbar">
+        <div class="topbar-left"><h1>Customer Management</h1><p>Manage vehicle owners and garage owners</p></div>
+        <div class="topbar-right"><div class="avatar" id="userAvatar">A</div></div>
+    </header>
+    <div class="page-content">
+        <!-- Stats -->
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <div class="card">
+            <div class="toolbar">
+                <div class="search-box"><span>🔍</span><input type="text" id="searchInput" placeholder="Search by name, email, phone…" oninput="renderTable()"></div>
+                <select class="filter-select" id="roleFilter" onchange="renderTable()">
+                    <option value="">All Roles</option>
+                    <option>Vehicle Owner</option>
+                    <option>Garage Owner</option>
+                    <option>Admin</option>
+                </select>
+                <select class="filter-select" id="statusFilter" onchange="renderTable()">
+                    <option value="">All Status</option>
+                    <option>Active</option>
+                    <option>Inactive</option>
+                </select>
+                <div class="toolbar-actions">
+                    <button class="btn btn-outline btn-sm" onclick="exportData()">📥 Export CSV</button>
+                    <button class="btn btn-accent btn-sm" onclick="openModal()">+ Add Customer</button>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr>
+                        <th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>NIC</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th>
+                    </tr></thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="modal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="modalTitle">Add New Customer</h3>
+            <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body">
+            <form id="customerForm" onsubmit="return false">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Full Name <span class="req">*</span></label>
+                        <input type="text" id="fName" placeholder="e.g. Kasun Perera">
+                        <div class="error-msg">Full name is required.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address <span class="req">*</span></label>
+                        <input type="email" id="fEmail" placeholder="example@mail.com">
+                        <div class="error-msg">Valid email is required.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number <span class="req">*</span></label>
+                        <input type="tel" id="fPhone" placeholder="07XXXXXXXX">
+                        <div class="error-msg">Valid 10-digit phone required.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>NIC Number <span class="req">*</span></label>
+                        <input type="text" id="fNIC" placeholder="981234567V">
+                        <div class="error-msg">Valid NIC is required.</div>
+                    </div>
+                    <div class="form-group full">
+                        <label>Address</label>
+                        <input type="text" id="fAddress" placeholder="Home address">
+                    </div>
+                    <div class="form-group">
+                        <label>Role <span class="req">*</span></label>
+                        <select id="fRole">
+                            <option value="">Select role…</option>
+                            <option>Vehicle Owner</option>
+                            <option>Garage Owner</option>
+                            <option>Admin</option>
+                        </select>
+                        <div class="error-msg">Role is required.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="fStatus">
+                            <option>Active</option>
+                            <option>Inactive</option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-accent" onclick="saveCustomer()">💾 Save Customer</button>
+        </div>
+    </div>
+</div>
+
+<!-- View Modal -->
+<div class="modal-overlay" id="viewModal">
+    <div class="modal">
+        <div class="modal-header"><h3>Customer Details</h3><button class="modal-close" onclick="closeView()">✕</button></div>
+        <div class="modal-body" id="viewBody"></div>
+        <div class="modal-footer"><button class="btn btn-outline" onclick="closeView()">Close</button></div>
+    </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+    const user = Auth.getCurrentUser();
+    if(user) document.getElementById('userAvatar').textContent = user.name[0];
+
+    let editId = null;
+    const PAGE_SIZE = 8;
+    let currentPage = 1;
+
+    function getFiltered(){
+        const q = document.getElementById('searchInput').value.toLowerCase();
+        const role = document.getElementById('roleFilter').value;
+        const st = document.getElementById('statusFilter').value;
+        return DB.get('customers').filter(c =>
+            (!q || c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q) || c.phone.includes(q)) &&
+            (!role || c.role === role) &&
+            (!st || c.status === st)
+        );
+    }
+
+    function renderStats(){
+        const all = DB.get('customers');
+        document.getElementById('statsGrid').innerHTML = [
+            { icon:'👥', label:'Total Customers', value: all.length, cls:'blue' },
+            { icon:'🚗', label:'Vehicle Owners', value: all.filter(c=>c.role==='Vehicle Owner').length, cls:'orange' },
+            { icon:'🏭', label:'Garage Owners', value: all.filter(c=>c.role==='Garage Owner').length, cls:'green' },
+            { icon:'✅', label:'Active', value: all.filter(c=>c.status==='Active').length, cls:'purple' },
+        ].map(s=>`<div class="stat-card"><div class="stat-icon ${s.cls}">${s.icon}</div><div class="stat-info"><p>${s.label}</p><h3>${s.value}</h3></div></div>`).join('');
+    }
+
+    function renderTable(){
+        currentPage = 1;
+        renderPage();
+    }
+
+    function renderPage(){
+        const data = getFiltered();
+        const total = data.length;
+        const pages = Math.ceil(total / PAGE_SIZE);
+        const slice = data.slice((currentPage-1)*PAGE_SIZE, currentPage*PAGE_SIZE);
+        const tb = document.getElementById('tableBody');
+        if(!slice.length){
+            tb.innerHTML = `<tr><td colspan="9"><div class="empty-state"><div class="empty-icon">👥</div><h3>No customers found</h3><p>Add a new customer to get started.</p></div></td></tr>`;
+        } else {
+            tb.innerHTML = slice.map((c,i)=>`
+      <tr>
+        <td><span style="font-size:12px;color:var(--text-muted);font-weight:600">${(currentPage-1)*PAGE_SIZE+i+1}</span></td>
+        <td><div style="display:flex;align-items:center;gap:10px"><div style="width:34px;height:34px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0">${c.name[0]}</div><div><div style="font-weight:600">${c.name}</div><div style="font-size:12px;color:var(--text-muted)">${c.address||'—'}</div></div></div></td>
+        <td>${c.email}</td>
+        <td>${c.phone}</td>
+        <td style="font-family:monospace">${c.nic}</td>
+        <td><span class="badge ${c.role==='Vehicle Owner'?'badge-info':c.role==='Garage Owner'?'badge-orange':'badge-purple'}">${c.role}</span></td>
+        <td><span class="badge ${c.status==='Active'?'badge-success':'badge-danger'}">${c.status}</span></td>
+        <td style="font-size:13px;color:var(--text-muted)">${new Date(c.createdAt).toLocaleDateString()}</td>
+        <td><div class="action-btns">
+          <button class="act act-view" title="View" onclick="viewCustomer('${c.id}')">👁️</button>
+          <button class="act act-edit" title="Edit" onclick="editCustomer('${c.id}')">✏️</button>
+          <button class="act act-del" title="Delete" onclick="deleteCustomer('${c.id}')">🗑️</button>
+        </div></td>
+      </tr>`).join('');
+        }
+        // Pagination
+        let pg = `<span style="font-size:13px;color:var(--text-muted)">Showing ${Math.min((currentPage-1)*PAGE_SIZE+1,total)}–${Math.min(currentPage*PAGE_SIZE,total)} of ${total}</span>`;
+        pg += `<div style="display:flex;gap:6px;margin-left:auto">`;
+        for(let p=1;p<=pages;p++) pg += `<button class="page-btn${p===currentPage?' active':''}" onclick="goPage(${p})">${p}</button>`;
+        pg += `</div>`;
+        document.getElementById('pagination').innerHTML = pg;
+    }
+
+    function goPage(p){ currentPage=p; renderPage(); }
+
+    function openModal(id=null){
+        editId = id;
+        Validate.clearAll(document.getElementById('customerForm'));
+        if(id){
+            const c = DB.findById('customers',id);
+            document.getElementById('modalTitle').textContent = 'Edit Customer';
+            document.getElementById('fName').value = c.name;
+            document.getElementById('fEmail').value = c.email;
+            document.getElementById('fPhone').value = c.phone;
+            document.getElementById('fNIC').value = c.nic;
+            document.getElementById('fAddress').value = c.address||'';
+            document.getElementById('fRole').value = c.role;
+            document.getElementById('fStatus').value = c.status;
+        } else {
+            document.getElementById('modalTitle').textContent = 'Add New Customer';
+            document.getElementById('customerForm').reset();
+        }
+        document.getElementById('modal').classList.add('open');
+    }
+    function closeModal(){ document.getElementById('modal').classList.remove('open'); editId=null; }
+
+    function saveCustomer(){
+        const form = document.getElementById('customerForm');
+        let ok = true;
+        ok = Validate.field(document.getElementById('fName'), v=>Validate.required(v), 'Full name is required.') && ok;
+        ok = Validate.field(document.getElementById('fEmail'), v=>Validate.email(v), 'Valid email is required.') && ok;
+        ok = Validate.field(document.getElementById('fPhone'), v=>Validate.phone(v), 'Valid 10-digit phone required.') && ok;
+        ok = Validate.field(document.getElementById('fNIC'), v=>Validate.nic(v), 'Valid NIC required (e.g. 981234567V or 12 digits).') && ok;
+        ok = Validate.field(document.getElementById('fRole'), v=>Validate.required(v), 'Role is required.') && ok;
+        if(!ok) return;
+        const data = {
+            name: document.getElementById('fName').value.trim(),
+            email: document.getElementById('fEmail').value.trim(),
+            phone: document.getElementById('fPhone').value.trim(),
+            nic: document.getElementById('fNIC').value.trim(),
+            address: document.getElementById('fAddress').value.trim(),
+            role: document.getElementById('fRole').value,
+            status: document.getElementById('fStatus').value,
+        };
+        if(editId){ DB.updateItem('customers',editId,data); showToast('Customer updated successfully!'); }
+        else { DB.addItem('customers',data); showToast('Customer added successfully!'); }
+        closeModal(); renderStats(); renderPage();
+    }
+
+    function editCustomer(id){ openModal(id); }
+    function deleteCustomer(id){
+        if(!confirm('Delete this customer? This cannot be undone.')) return;
+        DB.deleteItem('customers',id);
+        showToast('Customer deleted.','info');
+        renderStats(); renderPage();
+    }
+
+    function viewCustomer(id){
+        const c = DB.findById('customers',id);
+        document.getElementById('viewBody').innerHTML = `
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px">
+      <div style="width:64px;height:64px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700">${c.name[0]}</div>
+      <div><div style="font-size:20px;font-weight:700">${c.name}</div><span class="badge ${c.role==='Vehicle Owner'?'badge-info':c.role==='Garage Owner'?'badge-orange':'badge-purple'}">${c.role}</span> <span class="badge ${c.status==='Active'?'badge-success':'badge-danger'}">${c.status}</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      ${[['📧 Email',c.email],['📞 Phone',c.phone],['🪪 NIC',c.nic],['📍 Address',c.address||'—'],['📅 Joined',new Date(c.createdAt).toLocaleDateString()],['🆔 ID',c.id]].map(([l,v])=>`<div style="background:var(--surface-alt);border-radius:8px;padding:12px 14px"><div style="font-size:12px;color:var(--text-muted);font-weight:600;margin-bottom:2px">${l}</div><div style="font-weight:600">${v}</div></div>`).join('')}
+    </div>`;
+        document.getElementById('viewModal').classList.add('open');
+    }
+    function closeView(){ document.getElementById('viewModal').classList.remove('open'); }
+
+    function exportData(){
+        const data = getFiltered().map(({id,name,email,phone,nic,address,role,status,createdAt})=>({id,name,email,phone,nic,address,role,status,createdAt}));
+        exportToCSV(data,'customers');
+    }
+
+    renderStats(); renderPage();
+</script>
+</body>
+</html>

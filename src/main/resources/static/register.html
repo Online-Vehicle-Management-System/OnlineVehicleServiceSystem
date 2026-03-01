@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account – AutoCare Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Outfit',sans-serif;min-height:100vh;background:linear-gradient(155deg,#07253d 0%,#0f4c81 50%,#1665a8 100%);display:flex;align-items:center;justify-content:center;padding:24px}
+
+        .card{background:#fff;border-radius:20px;padding:36px 44px;width:100%;max-width:560px;box-shadow:0 24px 80px rgba(0,0,0,.22)}
+        .card-header{text-align:center;margin-bottom:28px}
+        .back-link{display:inline-flex;align-items:center;gap:5px;color:#94a3b8;font-size:13px;font-weight:600;text-decoration:none;margin-bottom:18px;transition:color .2s}
+        .back-link:hover{color:#0f4c81}
+        .logo{width:50px;height:50px;background:#f97316;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 12px;box-shadow:0 6px 18px rgba(249,115,22,.35)}
+        h2{font-size:25px;font-weight:800;color:#1e293b;margin-bottom:4px}
+        .sub{font-size:13px;color:#64748b}
+
+        .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+        .fg{display:flex;flex-direction:column;gap:5px}
+        .fg.full{grid-column:1/-1}
+        label{font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.4px}
+        label span{color:#ef4444}
+        input,select{border:1.5px solid #e2e8f0;border-radius:9px;padding:10px 13px;font-size:14px;color:#1e293b;font-family:'Outfit',sans-serif;outline:none;transition:border-color .2s,box-shadow .2s;width:100%;background:#fff}
+        input:focus,select:focus{border-color:#0f4c81;box-shadow:0 0 0 3px rgba(15,76,129,.1)}
+        input.err,select.err{border-color:#ef4444}
+        .err-msg{font-size:11px;color:#ef4444;font-weight:600;display:none}
+        .err-msg.show{display:block}
+
+        .strength-wrap{display:none;margin-top:4px}
+        .strength-wrap.show{display:block}
+        .strength-bar{height:4px;border-radius:4px;background:#e2e8f0;overflow:hidden;margin-bottom:3px}
+        .strength-fill{height:100%;border-radius:4px;transition:width .3s,background .3s}
+        .strength-label{font-size:11px;color:#64748b}
+
+        .btn{width:100%;padding:13px;background:linear-gradient(135deg,#0f4c81,#1a6bb5);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;margin-top:16px;transition:all .2s}
+        .btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(15,76,129,.3)}
+        .btn:disabled{opacity:.7;transform:none;cursor:not-allowed}
+
+        .success-box{background:#f0fdf4;border:1.5px solid #bbf7d0;color:#166534;border-radius:10px;padding:14px;font-size:14px;margin-bottom:14px;display:none;text-align:center}
+        .success-box.show{display:block}
+
+        .login-link{text-align:center;margin-top:18px;font-size:14px;color:#64748b}
+        .login-link a{color:#0f4c81;font-weight:700;text-decoration:none}
+        .login-link a:hover{text-decoration:underline}
+
+        .role-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+        .role-card{border:1.5px solid #e2e8f0;border-radius:9px;padding:12px 14px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:10px}
+        .role-card:hover{border-color:#0f4c81;background:#eff6ff}
+        .role-card.selected{border-color:#0f4c81;background:#eff6ff;box-shadow:0 0 0 3px rgba(15,76,129,.1)}
+        .role-card .rc-icon{font-size:20px}
+        .role-card .rc-label{font-size:13px;font-weight:700;color:#1e293b}
+        .role-card .rc-sub{font-size:11px;color:#64748b;margin-top:1px}
+        input[name="role"]{display:none}
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="card-header">
+        <a href="/login" class="back-link">← Back to Sign In</a>
+        <div class="logo">🚘</div>
+        <h2>Create Account</h2>
+        <p class="sub">Join AutoCare Pro – Vehicle Service Management</p>
+    </div>
+
+    <div class="success-box" id="successBox">✅ Account created successfully! Redirecting to login...</div>
+
+    <div class="form-grid">
+        <div class="fg">
+            <label>First Name <span>*</span></label>
+            <input type="text" id="fFirst" placeholder="Kasun">
+            <div class="err-msg">First name required.</div>
+        </div>
+        <div class="fg">
+            <label>Last Name <span>*</span></label>
+            <input type="text" id="fLast" placeholder="Perera">
+            <div class="err-msg">Last name required.</div>
+        </div>
+        <div class="fg full">
+            <label>Email Address <span>*</span></label>
+            <input type="email" id="fEmail" placeholder="you@example.com">
+            <div class="err-msg">Valid email required.</div>
+        </div>
+        <div class="fg">
+            <label>Phone <span>*</span></label>
+            <input type="tel" id="fPhone" placeholder="07XXXXXXXX" maxlength="10">
+            <div class="err-msg">Valid 10-digit phone.</div>
+        </div>
+        <div class="fg">
+            <label>NIC <span>*</span></label>
+            <input type="text" id="fNIC" placeholder="981234567V">
+            <div class="err-msg">Valid NIC required.</div>
+        </div>
+
+        <div class="fg full">
+            <label>Select Your Role <span>*</span></label>
+            <div class="role-cards">
+                <div class="role-card" onclick="selectRole('Vehicle Owner',this)">
+                    <div class="rc-icon">🚗</div>
+                    <div><div class="rc-label">Vehicle Owner</div><div class="rc-sub">Book & track services</div></div>
+                </div>
+                <div class="role-card" onclick="selectRole('Garage Owner',this)">
+                    <div class="rc-icon">🔧</div>
+                    <div><div class="rc-label">Garage Owner</div><div class="rc-sub">Manage your garage</div></div>
+                </div>
+            </div>
+            <input type="hidden" id="fRole">
+            <div class="err-msg" id="roleErr">Please select a role.</div>
+        </div>
+
+        <div class="fg">
+            <label>Password <span>*</span></label>
+            <input type="password" id="fPass" placeholder="Min 8 characters" oninput="checkStrength()">
+            <div class="strength-wrap" id="strengthWrap">
+                <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+                <div class="strength-label" id="strengthLabel"></div>
+            </div>
+            <div class="err-msg">Min 8 characters required.</div>
+        </div>
+        <div class="fg">
+            <label>Confirm Password <span>*</span></label>
+            <input type="password" id="fConfirm" placeholder="Re-enter password">
+            <div class="err-msg">Passwords must match.</div>
+        </div>
+    </div>
+
+    <button class="btn" onclick="doRegister()" id="regBtn">Create Account →</button>
+    <div class="login-link">Already have an account? <a href="/login">Sign in here</a></div>
+</div>
+
+<script src="/js/auth.js"></script>
+<script>
+    let selectedRole='';
+
+    function selectRole(role, el){
+        selectedRole=role;
+        document.getElementById('fRole').value=role;
+        document.querySelectorAll('.role-card').forEach(c=>c.classList.remove('selected'));
+        el.classList.add('selected');
+        document.getElementById('roleErr').classList.remove('show');
+    }
+
+    function checkStrength(){
+        const v=document.getElementById('fPass').value;
+        const wrap=document.getElementById('strengthWrap');
+        const fill=document.getElementById('strengthFill');
+        const lbl=document.getElementById('strengthLabel');
+        if(!v){wrap.classList.remove('show');return}
+        wrap.classList.add('show');
+        let score=0;
+        if(v.length>=8)score++;
+        if(/[A-Z]/.test(v))score++;
+        if(/[0-9]/.test(v))score++;
+        if(/[^A-Za-z0-9]/.test(v))score++;
+        const map=[{w:'25%',c:'#ef4444',l:'Weak'},{w:'50%',c:'#f59e0b',l:'Fair'},{w:'75%',c:'#3b82f6',l:'Good'},{w:'100%',c:'#22c55e',l:'Strong'}];
+        const m=map[score-1]||map[0];
+        fill.style.width=m.w;fill.style.background=m.c;
+        lbl.textContent=m.l;lbl.style.color=m.c;
+    }
+
+    function doRegister(){
+        let ok=true;
+        function check(id,rule,msg){
+            const el=document.getElementById(id);
+            const em=el.parentElement.querySelector('.err-msg');
+            if(!rule(el.value)){el.classList.add('err');if(em){em.textContent=msg;em.classList.add('show')}ok=false}
+            else{el.classList.remove('err');if(em)em.classList.remove('show')}
+        }
+        check('fFirst',v=>v.trim().length>0,'First name required.');
+        check('fLast',v=>v.trim().length>0,'Last name required.');
+        check('fEmail',v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),'Valid email required.');
+        check('fPhone',v=>/^[0-9]{10}$/.test(v),'Valid 10-digit phone required.');
+        check('fNIC',v=>/^[0-9]{9}[vVxX]$/.test(v)||/^[0-9]{12}$/.test(v),'Valid NIC required.');
+        check('fPass',v=>v.length>=8,'Min 8 characters required.');
+        const pass=document.getElementById('fPass').value;
+        check('fConfirm',v=>v===pass,'Passwords must match.');
+        if(!selectedRole){document.getElementById('roleErr').classList.add('show');ok=false}
+        if(!ok) return;
+
+        const email=document.getElementById('fEmail').value.trim();
+        const existing=DB.get('customers').find(c=>c.email===email);
+        if(existing){
+            const em=document.getElementById('fEmail').parentElement.querySelector('.err-msg');
+            document.getElementById('fEmail').classList.add('err');
+            em.textContent='This email is already registered.';em.classList.add('show');
+            return;
+        }
+
+        const btn=document.getElementById('regBtn');
+        btn.textContent='Creating account...';btn.disabled=true;
+
+        DB.addItem('customers',{
+            name:document.getElementById('fFirst').value.trim()+' '+document.getElementById('fLast').value.trim(),
+            email,
+            phone:document.getElementById('fPhone').value.trim(),
+            nic:document.getElementById('fNIC').value.trim(),
+            role:selectedRole,
+            status:'Active',
+            password:document.getElementById('fPass').value,
+            address:'',
+        });
+
+        document.getElementById('successBox').classList.add('show');
+        setTimeout(()=>window.location.href='/login',2000);
+    }
+    document.addEventListener('keydown',e=>{if(e.key==='Enter')doRegister()});
+</script>
+</body>
+</html>

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoices – AutoCare Pro</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">🚘</div><h2>AutoCare Pro</h2><p>Vehicle Service System</p></div>
+    <nav class="sidebar-nav">
+        <div class="nav-section">Main</div>
+        <a href="index.html" class="nav-item"><span class="nav-icon">📊</span>Dashboard</a>
+        <div class="nav-section">Management</div>
+        <a href="customer.html" class="nav-item"><span class="nav-icon">👥</span>Customers</a>
+        <a href="fleet.html" class="nav-item"><span class="nav-icon">🚗</span>Vehicles</a>
+        <a href="service.html" class="nav-item"><span class="nav-icon">🔧</span>Services</a>
+        <a href="booking.html" class="nav-item"><span class="nav-icon">📅</span>Bookings</a>
+        <a href="finance.html" class="nav-item active"><span class="nav-icon">💳</span>Invoices</a>
+        <a href="feedback.html" class="nav-item"><span class="nav-icon">⭐</span>Feedback</a>
+    </nav>
+    <div class="sidebar-footer"><a href="login.html" onclick="Auth.logout();return false;"><span>🚪</span> Logout</a></div>
+</aside>
+
+<div class="main">
+    <header class="topbar">
+        <div class="topbar-left"><h1>Invoice & Payment</h1><p>Manage billing and financial records</p></div>
+        <div class="topbar-right"><div class="avatar" id="userAvatar">A</div></div>
+    </header>
+    <div class="page-content">
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="card">
+            <div class="toolbar">
+                <div class="search-box"><span>🔍</span><input type="text" id="searchInput" placeholder="Search by invoice no, customer…" oninput="renderPage()"></div>
+                <select class="filter-select" id="statusFilter" onchange="renderPage()">
+                    <option value="">All Status</option>
+                    <option>Paid</option><option>Pending</option><option>Overdue</option>
+                </select>
+                <select class="filter-select" id="methodFilter" onchange="renderPage()">
+                    <option value="">All Methods</option>
+                    <option>Cash</option><option>Credit Card</option><option>Debit Card</option><option>Bank Transfer</option>
+                </select>
+                <div class="toolbar-actions">
+                    <button class="btn btn-outline btn-sm" onclick="exportData()">📥 Export CSV</button>
+                    <button class="btn btn-accent btn-sm" onclick="openModal()">+ New Invoice</button>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr>
+                        <th>Invoice No.</th><th>Customer</th><th>Service</th><th>Amount</th><th>Tax (15%)</th><th>Total</th><th>Method</th><th>Status</th><th>Date</th><th>Actions</th>
+                    </tr></thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="modal">
+    <div class="modal">
+        <div class="modal-header"><h3 id="modalTitle">New Invoice</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+        <div class="modal-body">
+            <form id="invForm" onsubmit="return false">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Customer <span class="req">*</span></label>
+                        <select id="fCustomer">
+                            <option value="">Select customer…</option>
+                        </select>
+                        <div class="error-msg">Customer is required.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Vehicle</label>
+                        <input type="text" id="fVehicle" placeholder="e.g. WP-1234 Toyota Vitz">
+                    </div>
+                    <div class="form-group full">
+                        <label>Service Description <span class="req">*</span></label>
+                        <input type="text" id="fService" placeholder="e.g. Full Engine Service + Oil Change">
+                        <div class="error-msg">Service description is required.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount (Rs.) <span class="req">*</span></label>
+                        <input type="number" id="fAmount" placeholder="5000" min="0" oninput="calcTotal()">
+                        <div class="error-msg">Valid amount required.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Tax (15%)</label>
+                        <input type="number" id="fTax" readonly style="background:#f8fafc">
+                    </div>
+                    <div class="form-group">
+                        <label>Total (Rs.)</label>
+                        <input type="number" id="fTotal" readonly style="background:#f0fdf4;font-weight:700">
+                    </div>
+                    <div class="form-group">
+                        <label>Payment Method</label>
+                        <select id="fMethod">
+                            <option>Cash</option><option>Credit Card</option><option>Debit Card</option><option>Bank Transfer</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Payment Status</label>
+                        <select id="fStatus"><option>Pending</option><option>Paid</option><option>Overdue</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Invoice Date <span class="req">*</span></label>
+                        <input type="date" id="fDate">
+                        <div class="error-msg">Date is required.</div>
+                    </div>
+                    <div class="form-group full">
+                        <label>Parts Used</label>
+                        <textarea id="fParts" placeholder="List any parts used (optional)…" rows="2"></textarea>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-accent" onclick="saveInvoice()">💾 Save Invoice</button>
+        </div>
+    </div>
+</div>
+
+<!-- Print/View Invoice Modal -->
+<div class="modal-overlay" id="viewModal">
+    <div class="modal" style="max-width:640px">
+        <div class="modal-header"><h3>Invoice Preview</h3><button class="modal-close" onclick="closeView()">✕</button></div>
+        <div class="modal-body" id="viewBody"></div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeView()">Close</button>
+            <button class="btn btn-success" onclick="printInvoice()">🖨️ Print / Download</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+    const user = Auth.getCurrentUser();
+    if(user) document.getElementById('userAvatar').textContent = user.name[0];
+    let editId = null;
+    const PAGE_SIZE = 8;
+    let currentPage = 1;
+    const statusColors = {Paid:'badge-success',Pending:'badge-warning',Overdue:'badge-danger'};
+
+    function calcTotal(){
+        const amt = Number(document.getElementById('fAmount').value)||0;
+        const tax = Math.round(amt*0.15);
+        document.getElementById('fTax').value = tax;
+        document.getElementById('fTotal').value = amt+tax;
+    }
+
+    function getFiltered(){
+        const q = document.getElementById('searchInput').value.toLowerCase();
+        const st = document.getElementById('statusFilter').value;
+        const mt = document.getElementById('methodFilter').value;
+        return DB.get('invoices').filter(i=>
+            (!q||i.invoiceNo.toLowerCase().includes(q)||i.customerName.toLowerCase().includes(q)) &&
+            (!st||i.status===st) && (!mt||i.paymentMethod===mt)
+        ).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+    }
+
+    function renderStats(){
+        const all = DB.get('invoices');
+        const paid = all.filter(i=>i.status==='Paid').reduce((a,i)=>a+Number(i.total||0),0);
+        const pending = all.filter(i=>i.status==='Pending').reduce((a,i)=>a+Number(i.total||0),0);
+        document.getElementById('statsGrid').innerHTML=[
+            {icon:'📄',label:'Total Invoices',value:all.length,cls:'blue'},
+            {icon:'✅',label:'Paid',value:'Rs. '+paid.toLocaleString(),cls:'green'},
+            {icon:'⏳',label:'Pending',value:'Rs. '+pending.toLocaleString(),cls:'orange'},
+            {icon:'⚠️',label:'Overdue',value:all.filter(i=>i.status==='Overdue').length,cls:'red'},
+        ].map(s=>`<div class="stat-card"><div class="stat-icon ${s.cls}">${s.icon}</div><div class="stat-info"><p>${s.label}</p><h3>${s.value}</h3></div></div>`).join('');
+    }
+
+    function renderPage(){
+        const data = getFiltered();
+        const total = data.length;
+        const pages = Math.ceil(total/PAGE_SIZE);
+        const slice = data.slice((currentPage-1)*PAGE_SIZE, currentPage*PAGE_SIZE);
+        const tb = document.getElementById('tableBody');
+        if(!slice.length){
+            tb.innerHTML=`<tr><td colspan="10"><div class="empty-state"><div class="empty-icon">💳</div><h3>No invoices found</h3><p>Create an invoice to get started.</p></div></td></tr>`;
+        } else {
+            tb.innerHTML=slice.map(inv=>`
+      <tr>
+        <td><span style="font-family:monospace;font-weight:700;background:#f1f5f9;padding:4px 8px;border-radius:6px">${inv.invoiceNo}</span></td>
+        <td><div style="font-weight:600">${inv.customerName}</div></td>
+        <td style="font-size:13px">${inv.service||'—'}</td>
+        <td>Rs. ${Number(inv.amount||0).toLocaleString()}</td>
+        <td style="color:var(--text-muted)">Rs. ${Number(inv.tax||0).toLocaleString()}</td>
+        <td><strong style="color:var(--primary)">Rs. ${Number(inv.total||0).toLocaleString()}</strong></td>
+        <td><span class="badge badge-neutral">💳 ${inv.paymentMethod||'Cash'}</span></td>
+        <td><span class="badge ${statusColors[inv.status]||'badge-neutral'}">${inv.status}</span></td>
+        <td style="font-size:13px">${inv.date||'—'}</td>
+        <td><div class="action-btns">
+          <button class="act act-view" onclick="viewInvoice('${inv.id}')">👁️</button>
+          <button class="act act-edit" onclick="editInvoice('${inv.id}')">✏️</button>
+          <button class="act act-del" onclick="deleteInvoice('${inv.id}')">🗑️</button>
+        </div></td>
+      </tr>`).join('');
+        }
+        let pg=`<span style="font-size:13px;color:var(--text-muted)">Showing ${Math.min((currentPage-1)*PAGE_SIZE+1,total)}–${Math.min(currentPage*PAGE_SIZE,total)} of ${total}</span><div style="display:flex;gap:6px;margin-left:auto">`;
+        for(let p=1;p<=pages;p++) pg+=`<button class="page-btn${p===currentPage?' active':''}" onclick="goPage(${p})">${p}</button>`;
+        pg+=`</div>`;
+        document.getElementById('pagination').innerHTML=pg;
+    }
+
+    function goPage(p){ currentPage=p; renderPage(); }
+
+    function generateInvoiceNo(){
+        const invoices=DB.get('invoices');
+        return 'INV-'+String(invoices.length+1).padStart(3,'0');
+    }
+
+    function populateCustomers(selectedId=''){
+        const sel=document.getElementById('fCustomer');
+        const customers=DB.get('customers').filter(c=>c.status==='Active');
+        sel.innerHTML=`<option value="">Select customer…</option>`+customers.map(c=>`<option value="${c.id}" ${c.id==selectedId?'selected':''}>${c.name}</option>`).join('');
+    }
+
+    function openModal(id=null){
+        editId=id; Validate.clearAll(document.getElementById('invForm'));
+        populateCustomers();
+        document.getElementById('fDate').value=new Date().toISOString().slice(0,10);
+        if(id){
+            const inv=DB.findById('invoices',id);
+            document.getElementById('modalTitle').textContent='Edit Invoice';
+            populateCustomers(inv.customerId);
+            document.getElementById('fVehicle').value=inv.vehicle||'';
+            document.getElementById('fService').value=inv.service||'';
+            document.getElementById('fAmount').value=inv.amount||'';
+            document.getElementById('fTax').value=inv.tax||'';
+            document.getElementById('fTotal').value=inv.total||'';
+            document.getElementById('fMethod').value=inv.paymentMethod||'Cash';
+            document.getElementById('fStatus').value=inv.status||'Pending';
+            document.getElementById('fDate').value=inv.date||'';
+            document.getElementById('fParts').value=inv.parts||'';
+        } else {
+            document.getElementById('modalTitle').textContent='New Invoice';
+            document.getElementById('invForm').reset();
+            document.getElementById('fDate').value=new Date().toISOString().slice(0,10);
+            calcTotal();
+        }
+        document.getElementById('modal').classList.add('open');
+    }
+    function closeModal(){ document.getElementById('modal').classList.remove('open'); editId=null; }
+
+    function saveInvoice(){
+        let ok=true;
+        ok=Validate.field(document.getElementById('fCustomer'),v=>Validate.required(v),'Customer required.')&&ok;
+        ok=Validate.field(document.getElementById('fService'),v=>Validate.required(v),'Service description required.')&&ok;
+        ok=Validate.field(document.getElementById('fAmount'),v=>Validate.number(v)&&Number(v)>=0,'Valid amount required.')&&ok;
+        ok=Validate.field(document.getElementById('fDate'),v=>Validate.required(v),'Date required.')&&ok;
+        if(!ok) return;
+        const custEl=document.getElementById('fCustomer');
+        const customer=DB.findById('customers',custEl.value);
+        const amt=Number(document.getElementById('fAmount').value);
+        const tax=Math.round(amt*0.15);
+        const data={
+            customerId:custEl.value,
+            customerName:customer?customer.name:'',
+            vehicle:document.getElementById('fVehicle').value.trim(),
+            service:document.getElementById('fService').value.trim(),
+            amount:String(amt), tax:String(tax), total:String(amt+tax),
+            paymentMethod:document.getElementById('fMethod').value,
+            status:document.getElementById('fStatus').value,
+            date:document.getElementById('fDate').value,
+            parts:document.getElementById('fParts').value.trim(),
+        };
+        if(editId){ DB.updateItem('invoices',editId,data); showToast('Invoice updated!'); }
+        else { data.invoiceNo=generateInvoiceNo(); DB.addItem('invoices',data); showToast('Invoice created!'); }
+        closeModal(); renderStats(); renderPage();
+    }
+
+    function editInvoice(id){ openModal(id); }
+    function deleteInvoice(id){
+        if(!confirm('Delete this invoice?')) return;
+        DB.deleteItem('invoices',id);
+        showToast('Invoice deleted.','info');
+        renderStats(); renderPage();
+    }
+
+    let viewingInv = null;
+    function viewInvoice(id){
+        viewingInv = DB.findById('invoices',id);
+        const inv = viewingInv;
+        document.getElementById('viewBody').innerHTML=`
+    <div style="border:2px solid var(--border);border-radius:12px;overflow:hidden">
+      <div style="background:linear-gradient(135deg,var(--primary),#1a6bb5);color:#fff;padding:24px 28px;display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div style="font-size:22px;margin-bottom:4px">🚘 AutoCare Pro</div>
+          <div style="font-size:12px;opacity:0.7">Vehicle Service Management System</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:20px;font-weight:800;font-family:monospace">${inv.invoiceNo}</div>
+          <div style="font-size:12px;opacity:0.7">Date: ${inv.date||'—'}</div>
+          <span style="background:${inv.status==='Paid'?'#22c55e':inv.status==='Overdue'?'#ef4444':'#f59e0b'};padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700">${inv.status}</span>
+        </div>
+      </div>
+      <div style="padding:24px 28px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+          <div><p style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px">Bill To</p><p style="font-weight:700">${inv.customerName}</p><p style="font-size:13px;color:var(--text-muted)">${inv.vehicle||''}</p></div>
+          <div style="text-align:right"><p style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px">Payment</p><p style="font-weight:700">💳 ${inv.paymentMethod||'Cash'}</p></div>
+        </div>
+        <table style="width:100%;border-collapse:collapse;margin-bottom:16px">
+          <thead><tr style="background:#f8fafc"><th style="padding:10px;text-align:left;font-size:12px;text-transform:uppercase;color:var(--text-muted);border-bottom:2px solid var(--border)">Description</th><th style="padding:10px;text-align:right;font-size:12px;text-transform:uppercase;color:var(--text-muted);border-bottom:2px solid var(--border)">Amount</th></tr></thead>
+          <tbody>
+            <tr><td style="padding:12px 10px">${inv.service}${inv.parts?'<br><small style="color:var(--text-muted)">Parts: '+inv.parts+'</small>':''}</td><td style="padding:12px 10px;text-align:right">Rs. ${Number(inv.amount||0).toLocaleString()}</td></tr>
+            <tr><td style="padding:8px 10px;color:var(--text-muted)">Tax (15%)</td><td style="padding:8px 10px;text-align:right;color:var(--text-muted)">Rs. ${Number(inv.tax||0).toLocaleString()}</td></tr>
+          </tbody>
+        </table>
+        <div style="background:#f0f9ff;border-radius:8px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center">
+          <span style="font-weight:700;font-size:16px">TOTAL</span>
+          <span style="font-size:22px;font-weight:800;color:var(--primary)">Rs. ${Number(inv.total||0).toLocaleString()}</span>
+        </div>
+      </div>
+    </div>`;
+        document.getElementById('viewModal').classList.add('open');
+    }
+    function closeView(){ document.getElementById('viewModal').classList.remove('open'); viewingInv=null; }
+
+    function printInvoice(){
+        if(!viewingInv) return;
+        const inv = viewingInv;
+        const w = window.open('','_blank');
+        w.document.write(`<!DOCTYPE html><html><head><title>${inv.invoiceNo}</title><style>body{font-family:Arial,sans-serif;max-width:700px;margin:40px auto;padding:0 20px;color:#1e293b}.header{background:#0f4c81;color:#fff;padding:24px;border-radius:12px 12px 0 0;display:flex;justify-content:space-between}.header h1{margin:0;font-size:20px}.amount{font-size:24px;font-weight:700;color:#0f4c81}table{width:100%;border-collapse:collapse;margin:20px 0}th,td{padding:10px 14px;text-align:left;border-bottom:1px solid #e2e8f0}th{background:#f8fafc;font-size:12px;text-transform:uppercase;color:#64748b}.total-row{background:#eff6ff;font-weight:700}</style></head><body>
+    <div class="header"><div><h1>🚘 AutoCare Pro</h1><p style="margin:4px 0 0;opacity:0.7">Vehicle Service Management System</p></div><div style="text-align:right"><div style="font-size:18px;font-weight:800">${inv.invoiceNo}</div><div style="opacity:0.7;margin-top:4px">Date: ${inv.date}</div></div></div>
+    <div style="padding:24px;border:1px solid #e2e8f0;border-top:none;border-radius:0 0 12px 12px">
+      <p><strong>Bill To:</strong> ${inv.customerName}</p>
+      <p><strong>Vehicle:</strong> ${inv.vehicle||'—'}</p>
+      <p><strong>Payment:</strong> ${inv.paymentMethod} | <strong>Status:</strong> ${inv.status}</p>
+      <table><thead><tr><th>Description</th><th>Amount</th></tr></thead><tbody>
+        <tr><td>${inv.service}${inv.parts?'<br><small>Parts: '+inv.parts+'</small>':''}</td><td>Rs. ${Number(inv.amount||0).toLocaleString()}</td></tr>
+        <tr><td>Tax (15%)</td><td>Rs. ${Number(inv.tax||0).toLocaleString()}</td></tr>
+        <tr class="total-row"><td>TOTAL</td><td class="amount">Rs. ${Number(inv.total||0).toLocaleString()}</td></tr>
+      </tbody></table>
+      <p style="color:#64748b;font-size:13px;margin-top:20px">Thank you for choosing AutoCare Pro!</p>
+    </div></body></html>`);
+        w.document.close();
+        w.print();
+    }
+
+    function exportData(){
+        const data=getFiltered().map(({id,invoiceNo,customerName,vehicle,service,amount,tax,total,paymentMethod,status,date,parts})=>({id,invoiceNo,customer:customerName,vehicle,service,amount_rs:amount,tax_rs:tax,total_rs:total,paymentMethod,status,date,parts}));
+        exportToCSV(data,'invoices');
+    }
+
+    renderStats(); renderPage();
+</script>
+</body>
+</html>

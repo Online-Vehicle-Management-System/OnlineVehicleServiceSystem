@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicles – AutoCare Pro</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">🚘</div><h2>AutoCare Pro</h2><p>Vehicle Service System</p></div>
+    <nav class="sidebar-nav">
+        <div class="nav-section">Main</div>
+        <a href="index.html" class="nav-item"><span class="nav-icon">📊</span>Dashboard</a>
+        <div class="nav-section">Management</div>
+        <a href="customer.html" class="nav-item"><span class="nav-icon">👥</span>Customers</a>
+        <a href="fleet.html" class="nav-item active"><span class="nav-icon">🚗</span>Vehicles</a>
+        <a href="service.html" class="nav-item"><span class="nav-icon">🔧</span>Services</a>
+        <a href="booking.html" class="nav-item"><span class="nav-icon">📅</span>Bookings</a>
+        <a href="finance.html" class="nav-item"><span class="nav-icon">💳</span>Invoices</a>
+        <a href="feedback.html" class="nav-item"><span class="nav-icon">⭐</span>Feedback</a>
+    </nav>
+    <div class="sidebar-footer"><a href="login.html" onclick="Auth.logout();return false;"><span>🚪</span> Logout</a></div>
+</aside>
+
+<div class="main">
+    <header class="topbar">
+        <div class="topbar-left"><h1>Vehicle Management</h1><p>Track and manage fleet records</p></div>
+        <div class="topbar-right"><div class="avatar" id="userAvatar">A</div></div>
+    </header>
+    <div class="page-content">
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="card">
+            <div class="toolbar">
+                <div class="search-box"><span>🔍</span><input type="text" id="searchInput" placeholder="Search by plate, make, model, owner…" oninput="renderPage()"></div>
+                <select class="filter-select" id="typeFilter" onchange="renderPage()">
+                    <option value="">All Types</option>
+                    <option>Car</option><option>Motorcycle</option><option>Van</option><option>Truck</option><option>SUV</option>
+                </select>
+                <select class="filter-select" id="statusFilter" onchange="renderPage()">
+                    <option value="">All Status</option>
+                    <option>Active</option><option>In Service</option><option>Ready for Pickup</option><option>Inactive</option>
+                </select>
+                <div class="toolbar-actions">
+                    <button class="btn btn-outline btn-sm" onclick="exportData()">📥 Export CSV</button>
+                    <button class="btn btn-accent btn-sm" onclick="openModal()">+ Add Vehicle</button>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr>
+                        <th>#</th><th>Plate No.</th><th>Vehicle</th><th>Type</th><th>Owner</th><th>Color</th><th>Insurance</th><th>Status</th><th>Actions</th>
+                    </tr></thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="modal">
+    <div class="modal">
+        <div class="modal-header"><h3 id="modalTitle">Add New Vehicle</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+        <div class="modal-body">
+            <form id="vForm" onsubmit="return false">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>License Plate <span class="req">*</span></label>
+                        <input type="text" id="fPlate" placeholder="WP-1234" style="text-transform:uppercase">
+                        <div class="error-msg">Valid plate number required.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Vehicle Type <span class="req">*</span></label>
+                        <select id="fType"><option value="">Select type…</option><option>Car</option><option>Motorcycle</option><option>Van</option><option>Truck</option><option>SUV</option><option>Three-Wheeler</option></select>
+                        <div class="error-msg">Type is required.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Make / Brand <span class="req">*</span></label>
+                        <input type="text" id="fMake" placeholder="Toyota">
+                        <div class="error-msg">Make is required.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Model <span class="req">*</span></label>
+                        <input type="text" id="fModel" placeholder="Vitz">
+                        <div class="error-msg">Model is required.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Year <span class="req">*</span></label>
+                        <input type="number" id="fYear" placeholder="2020" min="1980" max="2026">
+                        <div class="error-msg">Valid year required.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Color</label>
+                        <input type="text" id="fColor" placeholder="White">
+                    </div>
+                    <div class="form-group">
+                        <label>Engine</label>
+                        <input type="text" id="fEngine" placeholder="1.5L">
+                    </div>
+                    <div class="form-group">
+                        <label>Owner <span class="req">*</span></label>
+                        <select id="fOwner"><option value="">Select customer…</option></select>
+                        <div class="error-msg">Owner is required.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Insurance Expiry</label>
+                        <input type="date" id="fInsurance">
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="fStatus"><option>Active</option><option>In Service</option><option>Ready for Pickup</option><option>Inactive</option></select>
+                    </div>
+                    <div class="form-group full">
+                        <label>Notes</label>
+                        <textarea id="fNotes" placeholder="Additional notes…" rows="2"></textarea>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-accent" onclick="saveVehicle()">💾 Save Vehicle</button>
+        </div>
+    </div>
+</div>
+
+<!-- View Modal -->
+<div class="modal-overlay" id="viewModal">
+    <div class="modal">
+        <div class="modal-header"><h3>Vehicle Details</h3><button class="modal-close" onclick="closeView()">✕</button></div>
+        <div class="modal-body" id="viewBody"></div>
+        <div class="modal-footer"><button class="btn btn-outline" onclick="closeView()">Close</button></div>
+    </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+    const user = Auth.getCurrentUser();
+    if(user) document.getElementById('userAvatar').textContent = user.name[0];
+    let editId = null;
+    const PAGE_SIZE = 8;
+    let currentPage = 1;
+
+    function getFiltered(){
+        const q = document.getElementById('searchInput').value.toLowerCase();
+        const type = document.getElementById('typeFilter').value;
+        const st = document.getElementById('statusFilter').value;
+        return DB.get('vehicles').filter(v=>
+            (!q || v.plate.toLowerCase().includes(q)||v.make.toLowerCase().includes(q)||v.model.toLowerCase().includes(q)||(v.customerName||'').toLowerCase().includes(q)) &&
+            (!type || v.type===type) && (!st || v.status===st)
+        );
+    }
+
+    function renderStats(){
+        const all = DB.get('vehicles');
+        const today = new Date();
+        const expiringSoon = all.filter(v=>{ if(!v.insurance) return false; const d=new Date(v.insurance); return (d-today)/(1000*60*60*24)<=30 && d>today; });
+        document.getElementById('statsGrid').innerHTML = [
+            {icon:'🚗',label:'Total Vehicles',value:all.length,cls:'blue'},
+            {icon:'🔧',label:'In Service',value:all.filter(v=>v.status==='In Service').length,cls:'orange'},
+            {icon:'✅',label:'Active',value:all.filter(v=>v.status==='Active').length,cls:'green'},
+            {icon:'⚠️',label:'Insurance Expiring',value:expiringSoon.length,cls:'red'},
+        ].map(s=>`<div class="stat-card"><div class="stat-icon ${s.cls}">${s.icon}</div><div class="stat-info"><p>${s.label}</p><h3>${s.value}</h3></div></div>`).join('');
+    }
+
+    function renderPage(){
+        const data = getFiltered();
+        const total = data.length;
+        const pages = Math.ceil(total/PAGE_SIZE);
+        const slice = data.slice((currentPage-1)*PAGE_SIZE, currentPage*PAGE_SIZE);
+        const today = new Date();
+        const tb = document.getElementById('tableBody');
+        if(!slice.length){
+            tb.innerHTML=`<tr><td colspan="9"><div class="empty-state"><div class="empty-icon">🚗</div><h3>No vehicles found</h3><p>Add a vehicle to get started.</p></div></td></tr>`;
+        } else {
+            tb.innerHTML=slice.map((v,i)=>{
+                const insDate = v.insurance ? new Date(v.insurance) : null;
+                const insStatus = !insDate ? 'badge-neutral' : (insDate<today?'badge-danger':(insDate-today)/(1000*60*60*24)<=30?'badge-warning':'badge-success');
+                const insLabel = !insDate?'—':(insDate<today?'⚠️ Expired':insDate.toLocaleDateString());
+                return `<tr>
+        <td style="font-size:12px;color:var(--text-muted);font-weight:600">${(currentPage-1)*PAGE_SIZE+i+1}</td>
+        <td><span style="font-family:monospace;font-weight:700;background:#f1f5f9;padding:4px 8px;border-radius:6px">${v.plate}</span></td>
+        <td><div style="font-weight:600">${v.make} ${v.model}</div><div style="font-size:12px;color:var(--text-muted)">${v.year} • ${v.engine||'—'}</div></td>
+        <td><span class="badge badge-info">${v.type}</span></td>
+        <td>${v.customerName||'—'}</td>
+        <td><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:50%;background:${v.color||'#ccc'};display:inline-block;border:1px solid rgba(0,0,0,0.1)"></span>${v.color||'—'}</span></td>
+        <td><span class="badge ${insStatus}">${insLabel}</span></td>
+        <td><span class="badge ${v.status==='Active'?'badge-success':v.status==='In Service'?'badge-warning':v.status==='Ready for Pickup'?'badge-info':'badge-neutral'}">${v.status}</span></td>
+        <td><div class="action-btns">
+          <button class="act act-view" onclick="viewVehicle('${v.id}')">👁️</button>
+          <button class="act act-edit" onclick="editVehicle('${v.id}')">✏️</button>
+          <button class="act act-del" onclick="deleteVehicle('${v.id}')">🗑️</button>
+        </div></td>
+      </tr>`;
+            }).join('');
+        }
+        let pg = `<span style="font-size:13px;color:var(--text-muted)">Showing ${Math.min((currentPage-1)*PAGE_SIZE+1,total)}–${Math.min(currentPage*PAGE_SIZE,total)} of ${total}</span><div style="display:flex;gap:6px;margin-left:auto">`;
+        for(let p=1;p<=pages;p++) pg+=`<button class="page-btn${p===currentPage?' active':''}" onclick="goPage(${p})">${p}</button>`;
+        pg+=`</div>`;
+        document.getElementById('pagination').innerHTML = pg;
+    }
+
+    function goPage(p){ currentPage=p; renderPage(); }
+
+    function populateOwners(selectedId=''){
+        const sel = document.getElementById('fOwner');
+        const customers = DB.get('customers').filter(c=>c.status==='Active');
+        sel.innerHTML = `<option value="">Select customer…</option>` + customers.map(c=>`<option value="${c.id}" ${c.id==selectedId?'selected':''}>${c.name}</option>`).join('');
+    }
+
+    function openModal(id=null){
+        editId=id; Validate.clearAll(document.getElementById('vForm'));
+        populateOwners();
+        if(id){
+            const v=DB.findById('vehicles',id);
+            document.getElementById('modalTitle').textContent='Edit Vehicle';
+            document.getElementById('fPlate').value=v.plate;
+            document.getElementById('fType').value=v.type;
+            document.getElementById('fMake').value=v.make;
+            document.getElementById('fModel').value=v.model;
+            document.getElementById('fYear').value=v.year;
+            document.getElementById('fColor').value=v.color||'';
+            document.getElementById('fEngine').value=v.engine||'';
+            document.getElementById('fInsurance').value=v.insurance||'';
+            document.getElementById('fStatus').value=v.status;
+            document.getElementById('fNotes').value=v.notes||'';
+            populateOwners(v.customerId);
+        } else {
+            document.getElementById('modalTitle').textContent='Add New Vehicle';
+            document.getElementById('vForm').reset();
+        }
+        document.getElementById('modal').classList.add('open');
+    }
+    function closeModal(){ document.getElementById('modal').classList.remove('open'); editId=null; }
+
+    function saveVehicle(){
+        let ok=true;
+        ok=Validate.field(document.getElementById('fPlate'),v=>Validate.required(v),'Plate number required.')&&ok;
+        ok=Validate.field(document.getElementById('fType'),v=>Validate.required(v),'Type required.')&&ok;
+        ok=Validate.field(document.getElementById('fMake'),v=>Validate.required(v),'Make required.')&&ok;
+        ok=Validate.field(document.getElementById('fModel'),v=>Validate.required(v),'Model required.')&&ok;
+        ok=Validate.field(document.getElementById('fYear'),v=>Validate.number(v)&&v>=1980&&v<=2026,'Valid year required.')&&ok;
+        ok=Validate.field(document.getElementById('fOwner'),v=>Validate.required(v),'Owner required.')&&ok;
+        if(!ok) return;
+        const ownerEl=document.getElementById('fOwner');
+        const owner=DB.findById('customers',ownerEl.value);
+        const data={
+            plate:document.getElementById('fPlate').value.trim().toUpperCase(),
+            type:document.getElementById('fType').value,
+            make:document.getElementById('fMake').value.trim(),
+            model:document.getElementById('fModel').value.trim(),
+            year:document.getElementById('fYear').value,
+            color:document.getElementById('fColor').value.trim(),
+            engine:document.getElementById('fEngine').value.trim(),
+            customerId:ownerEl.value,
+            customerName:owner?owner.name:'',
+            insurance:document.getElementById('fInsurance').value,
+            status:document.getElementById('fStatus').value,
+            notes:document.getElementById('fNotes').value.trim(),
+        };
+        if(editId){ DB.updateItem('vehicles',editId,data); showToast('Vehicle updated!'); }
+        else { DB.addItem('vehicles',data); showToast('Vehicle added!'); }
+        closeModal(); renderStats(); renderPage();
+    }
+
+    function editVehicle(id){ openModal(id); }
+    function deleteVehicle(id){
+        if(!confirm('Delete this vehicle?')) return;
+        DB.deleteItem('vehicles',id);
+        showToast('Vehicle deleted.','info');
+        renderStats(); renderPage();
+    }
+
+    function viewVehicle(id){
+        const v=DB.findById('vehicles',id);
+        const ins=v.insurance?new Date(v.insurance):null;
+        const today=new Date();
+        const insExpired=ins&&ins<today;
+        document.getElementById('viewBody').innerHTML=`
+    <div style="text-align:center;margin-bottom:24px">
+      <div style="font-size:60px;margin-bottom:8px">🚗</div>
+      <h2 style="font-size:22px;font-weight:800">${v.make} ${v.model}</h2>
+      <span style="font-family:monospace;font-size:18px;background:#f1f5f9;padding:6px 14px;border-radius:8px;font-weight:700">${v.plate}</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      ${[['🚙 Type',v.type],['📅 Year',v.year],['⚙️ Engine',v.engine||'—'],['🎨 Color',v.color||'—'],['👤 Owner',v.customerName||'—'],['🔖 Status',v.status],['🏥 Insurance',v.insurance?v.insurance+(insExpired?' (EXPIRED)':''):'—'],['📝 Notes',v.notes||'—']].map(([l,val])=>`<div style="background:var(--surface-alt);border-radius:8px;padding:12px 14px"><div style="font-size:12px;color:var(--text-muted);font-weight:600;margin-bottom:2px">${l}</div><div style="font-weight:600">${val}</div></div>`).join('')}
+    </div>`;
+        document.getElementById('viewModal').classList.add('open');
+    }
+    function closeView(){ document.getElementById('viewModal').classList.remove('open'); }
+
+    function exportData(){
+        const data=getFiltered().map(({id,plate,make,model,year,type,color,engine,customerName,insurance,status,createdAt})=>({id,plate,make,model,year,type,color,engine,owner:customerName,insurance,status,createdAt}));
+        exportToCSV(data,'vehicles');
+    }
+
+    renderStats(); renderPage();
+</script>
+</body>
+</html>

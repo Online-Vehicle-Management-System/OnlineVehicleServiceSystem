@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback – AutoCare Pro</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        .fb-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px 20px;
+            transition: box-shadow 0.2s;
+            position: relative;
+        }
+        .fb-card:hover { box-shadow: var(--shadow-lg); }
+        .fb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; padding: 24px; }
+        .star-row { display: flex; gap: 3px; }
+        .star-r { font-size: 16px; }
+        .rating-input { display: flex; gap: 6px; cursor: pointer; }
+        .rating-input span { font-size: 26px; color: #e2e8f0; transition: color 0.15s; }
+        .rating-input span.on { color: #f59e0b; }
+        .quote { font-size: 28px; color: var(--border); line-height: 1; margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">🚘</div><h2>AutoCare Pro</h2><p>Vehicle Service System</p></div>
+    <nav class="sidebar-nav">
+        <div class="nav-section">Main</div>
+        <a href="index.html" class="nav-item"><span class="nav-icon">📊</span>Dashboard</a>
+        <div class="nav-section">Management</div>
+        <a href="customer.html" class="nav-item"><span class="nav-icon">👥</span>Customers</a>
+        <a href="fleet.html" class="nav-item"><span class="nav-icon">🚗</span>Vehicles</a>
+        <a href="service.html" class="nav-item"><span class="nav-icon">🔧</span>Services</a>
+        <a href="booking.html" class="nav-item"><span class="nav-icon">📅</span>Bookings</a>
+        <a href="finance.html" class="nav-item"><span class="nav-icon">💳</span>Invoices</a>
+        <a href="feedback.html" class="nav-item active"><span class="nav-icon">⭐</span>Feedback</a>
+    </nav>
+    <div class="sidebar-footer"><a href="login.html" onclick="Auth.logout();return false;"><span>🚪</span> Logout</a></div>
+</aside>
+
+<div class="main">
+    <header class="topbar">
+        <div class="topbar-left"><h1>Feedback & Reviews</h1><p>Customer ratings and reviews</p></div>
+        <div class="topbar-right"><div class="avatar" id="userAvatar">A</div></div>
+    </header>
+    <div class="page-content">
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <!-- Rating Distribution -->
+        <div class="card" style="margin-bottom:24px">
+            <div class="card-header"><div><h2>Rating Distribution</h2><p>Overview of all customer ratings</p></div></div>
+            <div class="card-body" id="ratingDist"></div>
+        </div>
+
+        <div class="card">
+            <div class="toolbar">
+                <div class="search-box"><span>🔍</span><input type="text" id="searchInput" placeholder="Search reviews…" oninput="renderFeedback()"></div>
+                <select class="filter-select" id="ratingFilter" onchange="renderFeedback()">
+                    <option value="">All Ratings</option>
+                    <option value="5">⭐⭐⭐⭐⭐ 5 Stars</option>
+                    <option value="4">⭐⭐⭐⭐ 4 Stars</option>
+                    <option value="3">⭐⭐⭐ 3 Stars</option>
+                    <option value="2">⭐⭐ 2 Stars</option>
+                    <option value="1">⭐ 1 Star</option>
+                </select>
+                <select class="filter-select" id="statusFilter" onchange="renderFeedback()">
+                    <option value="">All Status</option>
+                    <option>Published</option><option>Pending</option><option>Hidden</option>
+                </select>
+                <div class="toolbar-actions">
+                    <button class="btn btn-outline btn-sm" onclick="exportData()">📥 Export CSV</button>
+                    <button class="btn btn-accent btn-sm" onclick="openModal()">+ Add Review</button>
+                </div>
+            </div>
+            <div id="feedbackGrid" class="fb-grid"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="modal">
+    <div class="modal">
+        <div class="modal-header"><h3 id="modalTitle">Add Review</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+        <div class="modal-body">
+            <form id="fbForm" onsubmit="return false">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Customer <span class="req">*</span></label>
+                        <select id="fCustomer"><option value="">Select customer…</option></select>
+                        <div class="error-msg">Customer is required.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Garage / Service Provider <span class="req">*</span></label>
+                        <select id="fGarage"><option value="">Select garage…</option></select>
+                        <div class="error-msg">Garage is required.</div>
+                    </div>
+                    <div class="form-group full">
+                        <label>Rating <span class="req">*</span></label>
+                        <div class="rating-input" id="ratingInput" onclick="setRating(event)">
+                            <span data-val="1">★</span><span data-val="2">★</span><span data-val="3">★</span><span data-val="4">★</span><span data-val="5">★</span>
+                        </div>
+                        <input type="hidden" id="fRating" value="0">
+                        <div class="error-msg" id="ratingErr">Please select a rating.</div>
+                    </div>
+                    <div class="form-group full">
+                        <label>Review Comment <span class="req">*</span></label>
+                        <textarea id="fComment" placeholder="Share your experience…" rows="3"></textarea>
+                        <div class="error-msg">Comment is required.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="fStatus"><option>Published</option><option>Pending</option><option>Hidden</option></select>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-accent" onclick="saveFeedback()">💾 Save Review</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+    const user = Auth.getCurrentUser();
+    if(user) document.getElementById('userAvatar').textContent = user.name[0];
+    let editId = null;
+    let selectedRating = 0;
+
+    function stars(n, total=5){
+        return Array.from({length:total},(_,i)=>`<span class="star-r">${i<n?'⭐':'☆'}</span>`).join('');
+    }
+
+    function getFiltered(){
+        const q = document.getElementById('searchInput').value.toLowerCase();
+        const rat = document.getElementById('ratingFilter').value;
+        const st = document.getElementById('statusFilter').value;
+        return DB.get('feedbacks').filter(f=>
+            (!q||f.customerName.toLowerCase().includes(q)||(f.comment||'').toLowerCase().includes(q)||(f.garageName||'').toLowerCase().includes(q)) &&
+            (!rat||String(f.rating)===rat) && (!st||f.status===st)
+        ).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+    }
+
+    function renderStats(){
+        const all = DB.get('feedbacks');
+        const avg = all.length ? (all.reduce((a,f)=>a+Number(f.rating),0)/all.length).toFixed(1) : '—';
+        document.getElementById('statsGrid').innerHTML=[
+            {icon:'⭐',label:'Total Reviews',value:all.length,cls:'blue'},
+            {icon:'🌟',label:'Avg. Rating',value:avg+'/5',cls:'orange'},
+            {icon:'✅',label:'Published',value:all.filter(f=>f.status==='Published').length,cls:'green'},
+            {icon:'⏳',label:'Pending Review',value:all.filter(f=>f.status==='Pending').length,cls:'purple'},
+        ].map(s=>`<div class="stat-card"><div class="stat-icon ${s.cls}">${s.icon}</div><div class="stat-info"><p>${s.label}</p><h3>${s.value}</h3></div></div>`).join('');
+
+        // Rating distribution
+        const total = all.length || 1;
+        document.getElementById('ratingDist').innerHTML=`<div style="display:flex;flex-direction:column;gap:10px;max-width:500px">`+
+            [5,4,3,2,1].map(r=>{
+                const count=all.filter(f=>f.rating===r).length;
+                const pct=Math.round(count/total*100);
+                return `<div style="display:flex;align-items:center;gap:14px">
+      <div style="width:80px;font-size:13px;font-weight:600;white-space:nowrap">${Array(r+1).join('⭐')} ${r}</div>
+      <div class="progress" style="flex:1"><div class="progress-bar" style="width:${pct}%;background:${r>=4?'#22c55e':r===3?'#f59e0b':'#ef4444'}"></div></div>
+      <div style="width:50px;font-size:13px;font-weight:600;color:var(--text-muted);text-align:right">${count} (${pct}%)</div>
+    </div>`;
+            }).join('')+`</div>`;
+    }
+
+    function renderFeedback(){
+        const data = getFiltered();
+        const grid = document.getElementById('feedbackGrid');
+        if(!data.length){
+            grid.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">⭐</div><h3>No reviews found</h3><p>Add a review to get started.</p></div>`;
+            return;
+        }
+        grid.innerHTML=data.map(f=>`
+    <div class="fb-card">
+      <div style="position:absolute;top:12px;right:12px;display:flex;gap:6px">
+        <button class="act act-edit" onclick="editFeedback('${f.id}')">✏️</button>
+        <button class="act act-del" onclick="deleteFeedback('${f.id}')">🗑️</button>
+      </div>
+      <div class="quote">"</div>
+      <p style="font-size:14px;line-height:1.6;color:var(--text);margin-bottom:14px">${f.comment}</p>
+      <div style="display:flex;gap:3px;margin-bottom:12px">${stars(f.rating)}</div>
+      <div style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--border);padding-top:12px">
+        <div style="width:36px;height:36px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0">${f.customerName[0]}</div>
+        <div>
+          <div style="font-weight:700;font-size:14px">${f.customerName}</div>
+          <div style="font-size:12px;color:var(--text-muted)">🏭 ${f.garageName||'—'} · ${new Date(f.createdAt).toLocaleDateString()}</div>
+        </div>
+        <span class="badge ${f.status==='Published'?'badge-success':f.status==='Pending'?'badge-warning':'badge-neutral'}" style="margin-left:auto">${f.status}</span>
+      </div>
+    </div>`).join('');
+    }
+
+    function setRating(e){
+        const span = e.target.closest('[data-val]');
+        if(!span) return;
+        selectedRating = Number(span.dataset.val);
+        document.getElementById('fRating').value = selectedRating;
+        document.querySelectorAll('#ratingInput span').forEach((s,i)=>s.classList.toggle('on',i<selectedRating));
+        document.getElementById('ratingErr').classList.remove('show');
+    }
+
+    function populateCustomers(selectedId=''){
+        const sel=document.getElementById('fCustomer');
+        sel.innerHTML=`<option value="">Select customer…</option>`+DB.get('customers').filter(c=>c.role==='Vehicle Owner').map(c=>`<option value="${c.id}" ${c.id==selectedId?'selected':''}>${c.name}</option>`).join('');
+    }
+    function populateGarages(selectedId=''){
+        const sel=document.getElementById('fGarage');
+        sel.innerHTML=`<option value="">Select garage…</option>`+DB.get('customers').filter(c=>c.role==='Garage Owner').map(c=>`<option value="${c.id}" ${c.id==selectedId?'selected':''}>${c.name}</option>`).join('');
+    }
+
+    function openModal(id=null){
+        editId=id; selectedRating=0;
+        Validate.clearAll(document.getElementById('fbForm'));
+        document.querySelectorAll('#ratingInput span').forEach(s=>s.classList.remove('on'));
+        populateCustomers(); populateGarages();
+        if(id){
+            const f=DB.findById('feedbacks',id);
+            document.getElementById('modalTitle').textContent='Edit Review';
+            populateCustomers(f.customerId);
+            populateGarages(f.garageId);
+            selectedRating=f.rating||0;
+            document.getElementById('fRating').value=selectedRating;
+            document.querySelectorAll('#ratingInput span').forEach((s,i)=>s.classList.toggle('on',i<selectedRating));
+            document.getElementById('fComment').value=f.comment||'';
+            document.getElementById('fStatus').value=f.status||'Published';
+        } else {
+            document.getElementById('modalTitle').textContent='Add Review';
+            document.getElementById('fbForm').reset();
+        }
+        document.getElementById('modal').classList.add('open');
+    }
+    function closeModal(){ document.getElementById('modal').classList.remove('open'); editId=null; }
+
+    function saveFeedback(){
+        let ok=true;
+        ok=Validate.field(document.getElementById('fCustomer'),v=>Validate.required(v),'Customer required.')&&ok;
+        ok=Validate.field(document.getElementById('fGarage'),v=>Validate.required(v),'Garage required.')&&ok;
+        if(!selectedRating){ document.getElementById('ratingErr').classList.add('show'); ok=false; }
+        ok=Validate.field(document.getElementById('fComment'),v=>Validate.required(v),'Comment required.')&&ok;
+        if(!ok) return;
+        const custEl=document.getElementById('fCustomer');
+        const garageEl=document.getElementById('fGarage');
+        const customer=DB.findById('customers',custEl.value);
+        const garage=DB.findById('customers',garageEl.value);
+        const data={
+            customerId:custEl.value,
+            customerName:customer?customer.name:'',
+            garageId:garageEl.value,
+            garageName:garage?garage.name:'',
+            rating:selectedRating,
+            comment:document.getElementById('fComment').value.trim(),
+            status:document.getElementById('fStatus').value,
+        };
+        if(editId){ DB.updateItem('feedbacks',editId,data); showToast('Review updated!'); }
+        else { DB.addItem('feedbacks',data); showToast('Review added!'); }
+        closeModal(); renderStats(); renderFeedback();
+    }
+
+    function editFeedback(id){ openModal(id); }
+    function deleteFeedback(id){
+        if(!confirm('Delete this review?')) return;
+        DB.deleteItem('feedbacks',id);
+        showToast('Review deleted.','info');
+        renderStats(); renderFeedback();
+    }
+
+    function exportData(){
+        const data=getFiltered().map(({id,customerName,garageName,rating,comment,status,createdAt})=>({id,customer:customerName,garage:garageName,rating,comment,status,createdAt}));
+        exportToCSV(data,'feedback');
+    }
+
+    renderStats(); renderFeedback();
+</script>
+</body>
+</html>

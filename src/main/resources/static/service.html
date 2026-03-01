@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Services – AutoCare Pro</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">🚘</div><h2>AutoCare Pro</h2><p>Vehicle Service System</p></div>
+    <nav class="sidebar-nav">
+        <div class="nav-section">Main</div>
+        <a href="index.html" class="nav-item"><span class="nav-icon">📊</span>Dashboard</a>
+        <div class="nav-section">Management</div>
+        <a href="customer.html" class="nav-item"><span class="nav-icon">👥</span>Customers</a>
+        <a href="fleet.html" class="nav-item"><span class="nav-icon">🚗</span>Vehicles</a>
+        <a href="service.html" class="nav-item active"><span class="nav-icon">🔧</span>Services</a>
+        <a href="booking.html" class="nav-item"><span class="nav-icon">📅</span>Bookings</a>
+        <a href="finance.html" class="nav-item"><span class="nav-icon">💳</span>Invoices</a>
+        <a href="feedback.html" class="nav-item"><span class="nav-icon">⭐</span>Feedback</a>
+    </nav>
+    <div class="sidebar-footer"><a href="login.html" onclick="Auth.logout();return false;"><span>🚪</span> Logout</a></div>
+</aside>
+
+<div class="main">
+    <header class="topbar">
+        <div class="topbar-left"><h1>Service Management</h1><p>Manage available garage services</p></div>
+        <div class="topbar-right"><div class="avatar" id="userAvatar">A</div></div>
+    </header>
+    <div class="page-content">
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="card">
+            <div class="toolbar">
+                <div class="search-box"><span>🔍</span><input type="text" id="searchInput" placeholder="Search services…" oninput="renderPage()"></div>
+                <select class="filter-select" id="catFilter" onchange="renderPage()">
+                    <option value="">All Categories</option>
+                    <option>Routine Maintenance</option><option>Repairs</option><option>Emergency Services</option><option>Diagnostics</option>
+                </select>
+                <select class="filter-select" id="statusFilter" onchange="renderPage()">
+                    <option value="">All Status</option><option>Active</option><option>Inactive</option>
+                </select>
+                <div class="toolbar-actions">
+                    <button class="btn btn-outline btn-sm" onclick="exportData()">📥 Export CSV</button>
+                    <button class="btn btn-accent btn-sm" onclick="openModal()">+ Add Service</button>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr>
+                        <th>#</th><th>Service Name</th><th>Category</th><th>Price (Rs.)</th><th>Duration</th><th>Vehicle Types</th><th>Status</th><th>Actions</th>
+                    </tr></thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="modal">
+    <div class="modal">
+        <div class="modal-header"><h3 id="modalTitle">Add New Service</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+        <div class="modal-body">
+            <form id="sForm" onsubmit="return false">
+                <div class="form-grid">
+                    <div class="form-group full">
+                        <label>Service Name <span class="req">*</span></label>
+                        <input type="text" id="fName" placeholder="e.g. Full Engine Service">
+                        <div class="error-msg">Service name is required.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Category <span class="req">*</span></label>
+                        <select id="fCat">
+                            <option value="">Select category…</option>
+                            <option>Routine Maintenance</option><option>Repairs</option><option>Emergency Services</option><option>Diagnostics</option>
+                        </select>
+                        <div class="error-msg">Category is required.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Base Price (Rs.) <span class="req">*</span></label>
+                        <input type="number" id="fPrice" placeholder="4500" min="0">
+                        <div class="error-msg">Valid price required.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Duration <span class="req">*</span></label>
+                        <input type="text" id="fDuration" placeholder="e.g. 2 hours">
+                        <div class="error-msg">Duration is required.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="fStatus"><option>Active</option><option>Inactive</option></select>
+                    </div>
+                    <div class="form-group full">
+                        <label>Applicable Vehicle Types</label>
+                        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:4px" id="vehicleTypeCheck">
+                            <label style="display:flex;align-items:center;gap:6px;font-weight:400;color:var(--text);font-size:14px"><input type="checkbox" value="Car" style="width:auto"> Car</label>
+                            <label style="display:flex;align-items:center;gap:6px;font-weight:400;color:var(--text);font-size:14px"><input type="checkbox" value="Motorcycle" style="width:auto"> Motorcycle</label>
+                            <label style="display:flex;align-items:center;gap:6px;font-weight:400;color:var(--text);font-size:14px"><input type="checkbox" value="Van" style="width:auto"> Van</label>
+                            <label style="display:flex;align-items:center;gap:6px;font-weight:400;color:var(--text);font-size:14px"><input type="checkbox" value="Truck" style="width:auto"> Truck</label>
+                            <label style="display:flex;align-items:center;gap:6px;font-weight:400;color:var(--text);font-size:14px"><input type="checkbox" value="SUV" style="width:auto"> SUV</label>
+                        </div>
+                    </div>
+                    <div class="form-group full">
+                        <label>Description</label>
+                        <textarea id="fDesc" placeholder="Describe what this service includes…" rows="3"></textarea>
+                    </div>
+                    <div class="form-group full">
+                        <label>Why This Service Is Needed</label>
+                        <textarea id="fWhy" placeholder="Explain the importance and benefits of this service…" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Warranty</label>
+                        <input type="text" id="fWarranty" placeholder="e.g. 3 months / 5000km">
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-accent" onclick="saveService()">💾 Save Service</button>
+        </div>
+    </div>
+</div>
+
+<!-- View Modal -->
+<div class="modal-overlay" id="viewModal">
+    <div class="modal">
+        <div class="modal-header"><h3>Service Details</h3><button class="modal-close" onclick="closeView()">✕</button></div>
+        <div class="modal-body" id="viewBody"></div>
+        <div class="modal-footer"><button class="btn btn-outline" onclick="closeView()">Close</button></div>
+    </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+    const user = Auth.getCurrentUser();
+    if(user) document.getElementById('userAvatar').textContent = user.name[0];
+    let editId = null;
+    const PAGE_SIZE = 8;
+    let currentPage = 1;
+
+    const catColors = {
+        'Routine Maintenance': 'badge-success',
+        'Repairs': 'badge-warning',
+        'Emergency Services': 'badge-danger',
+        'Diagnostics': 'badge-info',
+    };
+    const catIcons = {'Routine Maintenance':'🔄','Repairs':'🔩','Emergency Services':'🚨','Diagnostics':'🔬'};
+
+    function getFiltered(){
+        const q = document.getElementById('searchInput').value.toLowerCase();
+        const cat = document.getElementById('catFilter').value;
+        const st = document.getElementById('statusFilter').value;
+        return DB.get('services').filter(s=>
+            (!q||s.name.toLowerCase().includes(q)||(s.description||'').toLowerCase().includes(q)) &&
+            (!cat||s.category===cat) && (!st||s.status===st)
+        );
+    }
+
+    function renderStats(){
+        const all = DB.get('services');
+        const prices = all.map(s=>Number(s.price)||0);
+        const avg = prices.length ? Math.round(prices.reduce((a,b)=>a+b,0)/prices.length) : 0;
+        document.getElementById('statsGrid').innerHTML=[
+            {icon:'🔧',label:'Total Services',value:all.length,cls:'blue'},
+            {icon:'✅',label:'Active',value:all.filter(s=>s.status==='Active').length,cls:'green'},
+            {icon:'📂',label:'Categories',value:new Set(all.map(s=>s.category)).size,cls:'purple'},
+            {icon:'💰',label:'Avg. Price',value:'Rs. '+avg.toLocaleString(),cls:'orange'},
+        ].map(s=>`<div class="stat-card"><div class="stat-icon ${s.cls}">${s.icon}</div><div class="stat-info"><p>${s.label}</p><h3>${s.value}</h3></div></div>`).join('');
+    }
+
+    function renderPage(){
+        const data = getFiltered();
+        const total = data.length;
+        const pages = Math.ceil(total/PAGE_SIZE);
+        const slice = data.slice((currentPage-1)*PAGE_SIZE, currentPage*PAGE_SIZE);
+        const tb = document.getElementById('tableBody');
+        if(!slice.length){
+            tb.innerHTML=`<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">🔧</div><h3>No services found</h3><p>Add a service to get started.</p></div></td></tr>`;
+        } else {
+            tb.innerHTML=slice.map((s,i)=>`
+      <tr>
+        <td style="font-size:12px;color:var(--text-muted);font-weight:600">${(currentPage-1)*PAGE_SIZE+i+1}</td>
+        <td><div style="font-weight:600">${catIcons[s.category]||'🔧'} ${s.name}</div><div style="font-size:12px;color:var(--text-muted)">${s.warranty?'Warranty: '+s.warranty:s.description?s.description.slice(0,50)+'…':''}</div></td>
+        <td><span class="badge ${catColors[s.category]||'badge-neutral'}">${s.category}</span></td>
+        <td><strong>Rs. ${Number(s.price).toLocaleString()}</strong></td>
+        <td>⏱️ ${s.duration}</td>
+        <td style="font-size:12px">${(s.vehicleTypes||[]).join(', ')||'All'}</td>
+        <td><span class="badge ${s.status==='Active'?'badge-success':'badge-danger'}">${s.status}</span></td>
+        <td><div class="action-btns">
+          <button class="act act-view" onclick="viewService('${s.id}')">👁️</button>
+          <button class="act act-edit" onclick="editService('${s.id}')">✏️</button>
+          <button class="act act-del" onclick="deleteService('${s.id}')">🗑️</button>
+        </div></td>
+      </tr>`).join('');
+        }
+        let pg=`<span style="font-size:13px;color:var(--text-muted)">Showing ${Math.min((currentPage-1)*PAGE_SIZE+1,total)}–${Math.min(currentPage*PAGE_SIZE,total)} of ${total}</span><div style="display:flex;gap:6px;margin-left:auto">`;
+        for(let p=1;p<=pages;p++) pg+=`<button class="page-btn${p===currentPage?' active':''}" onclick="goPage(${p})">${p}</button>`;
+        pg+=`</div>`;
+        document.getElementById('pagination').innerHTML=pg;
+    }
+
+    function goPage(p){ currentPage=p; renderPage(); }
+
+    function getCheckedTypes(){
+        return [...document.querySelectorAll('#vehicleTypeCheck input:checked')].map(cb=>cb.value);
+    }
+    function setCheckedTypes(types=[]){
+        document.querySelectorAll('#vehicleTypeCheck input').forEach(cb=>cb.checked=types.includes(cb.value));
+    }
+
+    function openModal(id=null){
+        editId=id; Validate.clearAll(document.getElementById('sForm'));
+        if(id){
+            const s=DB.findById('services',id);
+            document.getElementById('modalTitle').textContent='Edit Service';
+            document.getElementById('fName').value=s.name;
+            document.getElementById('fCat').value=s.category;
+            document.getElementById('fPrice').value=s.price;
+            document.getElementById('fDuration').value=s.duration;
+            document.getElementById('fDesc').value=s.description||'';
+            document.getElementById('fWhy').value=s.why||'';
+            document.getElementById('fWarranty').value=s.warranty||'';
+            document.getElementById('fStatus').value=s.status;
+            setCheckedTypes(s.vehicleTypes||[]);
+        } else {
+            document.getElementById('modalTitle').textContent='Add New Service';
+            document.getElementById('sForm').reset();
+            setCheckedTypes([]);
+        }
+        document.getElementById('modal').classList.add('open');
+    }
+    function closeModal(){ document.getElementById('modal').classList.remove('open'); editId=null; }
+
+    function saveService(){
+        let ok=true;
+        ok=Validate.field(document.getElementById('fName'),v=>Validate.required(v),'Name required.')&&ok;
+        ok=Validate.field(document.getElementById('fCat'),v=>Validate.required(v),'Category required.')&&ok;
+        ok=Validate.field(document.getElementById('fPrice'),v=>Validate.number(v)&&Number(v)>=0,'Valid price required.')&&ok;
+        ok=Validate.field(document.getElementById('fDuration'),v=>Validate.required(v),'Duration required.')&&ok;
+        if(!ok) return;
+        const data={
+            name:document.getElementById('fName').value.trim(),
+            category:document.getElementById('fCat').value,
+            price:document.getElementById('fPrice').value,
+            duration:document.getElementById('fDuration').value.trim(),
+            description:document.getElementById('fDesc').value.trim(),
+            why:document.getElementById('fWhy').value.trim(),
+            warranty:document.getElementById('fWarranty').value.trim(),
+            status:document.getElementById('fStatus').value,
+            vehicleTypes:getCheckedTypes(),
+        };
+        if(editId){ DB.updateItem('services',editId,data); showToast('Service updated!'); }
+        else { DB.addItem('services',data); showToast('Service added!'); }
+        closeModal(); renderStats(); renderPage();
+    }
+
+    function editService(id){ openModal(id); }
+    function deleteService(id){
+        if(!confirm('Delete this service?')) return;
+        DB.deleteItem('services',id);
+        showToast('Service deleted.','info');
+        renderStats(); renderPage();
+    }
+    function viewService(id){
+        const s=DB.findById('services',id);
+        document.getElementById('viewBody').innerHTML=`
+    <div style="text-align:center;margin-bottom:20px">
+      <div style="font-size:48px;margin-bottom:8px">${catIcons[s.category]||'🔧'}</div>
+      <h2 style="font-size:22px;font-weight:800">${s.name}</h2>
+      <span class="badge ${catColors[s.category]||'badge-neutral'}">${s.category}</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+      ${[['💰 Price','Rs. '+Number(s.price).toLocaleString()],['⏱️ Duration',s.duration],['🔖 Status',s.status],['🛡️ Warranty',s.warranty||'—'],['🚗 Vehicle Types',(s.vehicleTypes||[]).join(', ')||'All']].map(([l,v])=>`<div style="background:var(--surface-alt);border-radius:8px;padding:12px 14px"><div style="font-size:12px;color:var(--text-muted);font-weight:600;margin-bottom:2px">${l}</div><div style="font-weight:600">${v}</div></div>`).join('')}
+    </div>
+    ${s.description?`<div style="background:#f0f9ff;border-radius:10px;padding:14px;margin-bottom:12px"><p style="font-size:12px;color:var(--text-muted);font-weight:600;margin-bottom:6px">📋 DESCRIPTION</p><p style="font-size:14px">${s.description}</p></div>`:''}
+    ${s.why?`<div style="background:#f0fdf4;border-radius:10px;padding:14px"><p style="font-size:12px;color:var(--text-muted);font-weight:600;margin-bottom:6px">💡 WHY THIS SERVICE</p><p style="font-size:14px">${s.why}</p></div>`:''}
+  `;
+        document.getElementById('viewModal').classList.add('open');
+    }
+    function closeView(){ document.getElementById('viewModal').classList.remove('open'); }
+
+    function exportData(){
+        const data=getFiltered().map(({id,name,category,price,duration,status,warranty,vehicleTypes,createdAt})=>({id,name,category,price_rs:price,duration,vehicle_types:(vehicleTypes||[]).join('|'),warranty,status,createdAt}));
+        exportToCSV(data,'services');
+    }
+
+    renderStats(); renderPage();
+</script>
+</body>
+</html>
