@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bookings – AutoCare Pro</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">🚘</div><h2>AutoCare Pro</h2><p>Vehicle Service System</p></div>
+    <nav class="sidebar-nav">
+        <div class="nav-section">Main</div>
+        <a href="index.html" class="nav-item"><span class="nav-icon">📊</span>Dashboard</a>
+        <div class="nav-section">Management</div>
+        <a href="customer.html" class="nav-item"><span class="nav-icon">👥</span>Customers</a>
+        <a href="fleet.html" class="nav-item"><span class="nav-icon">🚗</span>Vehicles</a>
+        <a href="service.html" class="nav-item"><span class="nav-icon">🔧</span>Services</a>
+        <a href="booking.html" class="nav-item active"><span class="nav-icon">📅</span>Bookings</a>
+        <a href="finance.html" class="nav-item"><span class="nav-icon">💳</span>Invoices</a>
+        <a href="feedback.html" class="nav-item"><span class="nav-icon">⭐</span>Feedback</a>
+    </nav>
+    <div class="sidebar-footer"><a href="login.html" onclick="Auth.logout();return false;"><span>🚪</span> Logout</a></div>
+</aside>
+
+<div class="main">
+    <header class="topbar">
+        <div class="topbar-left"><h1>Booking Management</h1><p>Manage all service appointments</p></div>
+        <div class="topbar-right"><div class="avatar" id="userAvatar">A</div></div>
+    </header>
+    <div class="page-content">
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="card">
+            <div class="toolbar">
+                <div class="search-box"><span>🔍</span><input type="text" id="searchInput" placeholder="Search by booking no, customer, service…" oninput="renderPage()"></div>
+                <select class="filter-select" id="statusFilter" onchange="renderPage()">
+                    <option value="">All Status</option>
+                    <option>Pending</option><option>Confirmed</option><option>In Progress</option><option>Completed</option><option>Cancelled</option>
+                </select>
+                <input type="date" class="filter-select" id="dateFilter" onchange="renderPage()" title="Filter by date">
+                <div class="toolbar-actions">
+                    <button class="btn btn-outline btn-sm" onclick="exportData()">📥 Export CSV</button>
+                    <button class="btn btn-accent btn-sm" onclick="openModal()">+ New Booking</button>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr>
+                        <th>Booking No.</th><th>Customer</th><th>Vehicle</th><th>Service</th><th>Date & Time</th><th>Status</th><th>Created</th><th>Actions</th>
+                    </tr></thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="modal">
+    <div class="modal">
+        <div class="modal-header"><h3 id="modalTitle">New Booking</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+        <div class="modal-body">
+            <div class="alert alert-warning" id="conflictAlert" style="display:none">⚠️ A booking already exists for this vehicle on the selected date and time. Please choose a different slot.</div>
+            <form id="bForm" onsubmit="return false">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Customer <span class="req">*</span></label>
+                        <select id="fCustomer" onchange="loadVehicles()">
+                            <option value="">Select customer…</option>
+                        </select>
+                        <div class="error-msg">Customer is required.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Vehicle <span class="req">*</span></label>
+                        <select id="fVehicle"><option value="">Select vehicle…</option></select>
+                        <div class="error-msg">Vehicle is required.</div>
+                    </div>
+                    <div class="form-group full">
+                        <label>Service <span class="req">*</span></label>
+                        <select id="fService"><option value="">Select service…</option></select>
+                        <div class="error-msg">Service is required.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Date <span class="req">*</span></label>
+                        <input type="date" id="fDate">
+                        <div class="error-msg">Date is required.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Time <span class="req">*</span></label>
+                        <select id="fTime">
+                            <option value="">Select time…</option>
+                            <option>08:00</option><option>08:30</option><option>09:00</option><option>09:30</option>
+                            <option>10:00</option><option>10:30</option><option>11:00</option><option>11:30</option>
+                            <option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option>
+                            <option>15:00</option><option>15:30</option><option>16:00</option>
+                        </select>
+                        <div class="error-msg">Time is required.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="fStatus"><option>Pending</option><option>Confirmed</option><option>In Progress</option><option>Completed</option><option>Cancelled</option></select>
+                    </div>
+                    <div class="form-group full">
+                        <label>Notes</label>
+                        <textarea id="fNotes" placeholder="Any special instructions or issues to address…" rows="2"></textarea>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-accent" onclick="saveBooking()">💾 Save Booking</button>
+        </div>
+    </div>
+</div>
+
+<!-- View Modal -->
+<div class="modal-overlay" id="viewModal">
+    <div class="modal">
+        <div class="modal-header"><h3>Booking Details</h3><button class="modal-close" onclick="closeView()">✕</button></div>
+        <div class="modal-body" id="viewBody"></div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeView()">Close</button>
+            <button class="btn btn-success" onclick="generateInvoiceFromBooking()">🧾 Generate Invoice</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/auth.js"></script>
+
+<script>
+    const user = Auth.getCurrentUser();
+    if(user) document.getElementById('userAvatar').textContent = user.name[0];
+    let editId = null;
+    let viewingId = null;
+    const PAGE_SIZE = 8;
+    let currentPage = 1;
+
+    const statusColors = {Pending:'badge-warning',Confirmed:'badge-info','In Progress':'badge-orange',Completed:'badge-success',Cancelled:'badge-danger'};
+
+    function getFiltered(){
+        const q = document.getElementById('searchInput').value.toLowerCase();
+        const st = document.getElementById('statusFilter').value;
+        const dt = document.getElementById('dateFilter').value;
+        return DB.get('bookings').filter(b=>
+            (!q||b.bookingNo.toLowerCase().includes(q)||b.customerName.toLowerCase().includes(q)||(b.service||'').toLowerCase().includes(q)) &&
+            (!st||b.status===st) && (!dt||b.date===dt)
+        ).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+    }
+
+    function renderStats(){
+        const all = DB.get('bookings');
+        const today = new Date().toISOString().slice(0,10);
+        document.getElementById('statsGrid').innerHTML=[
+            {icon:'📅',label:'Total Bookings',value:all.length,cls:'blue'},
+            {icon:'⏳',label:'Pending',value:all.filter(b=>b.status==='Pending').length,cls:'orange'},
+            {icon:'✅',label:'Confirmed',value:all.filter(b=>b.status==='Confirmed').length,cls:'green'},
+            {icon:'🎯',label:'Today',value:all.filter(b=>b.date===today).length,cls:'purple'},
+        ].map(s=>`<div class="stat-card"><div class="stat-icon ${s.cls}">${s.icon}</div><div class="stat-info"><p>${s.label}</p><h3>${s.value}</h3></div></div>`).join('');
+    }
+
+    function renderPage(){
+        const data = getFiltered();
+        const total = data.length;
+        const pages = Math.ceil(total/PAGE_SIZE);
+        const slice = data.slice((currentPage-1)*PAGE_SIZE, currentPage*PAGE_SIZE);
+        const tb = document.getElementById('tableBody');
+        if(!slice.length){
+            tb.innerHTML=`<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">📅</div><h3>No bookings found</h3><p>Create a new booking to get started.</p></div></td></tr>`;
+        } else {
+            tb.innerHTML=slice.map(b=>`
+      <tr>
+        <td><span style="font-family:monospace;font-weight:700;background:#f1f5f9;padding:4px 8px;border-radius:6px">${b.bookingNo}</span></td>
+        <td><div style="font-weight:600">${b.customerName}</div></td>
+        <td style="font-size:13px">${b.vehicle||'—'}</td>
+        <td><div style="font-weight:500">🔧 ${b.service}</div></td>
+        <td><div style="font-weight:600">📅 ${b.date}</div><div style="font-size:12px;color:var(--text-muted)">⏰ ${b.time}</div></td>
+        <td><span class="badge ${statusColors[b.status]||'badge-neutral'}">${b.status}</span></td>
+        <td style="font-size:12px;color:var(--text-muted)">${new Date(b.createdAt).toLocaleDateString()}</td>
+        <td><div class="action-btns">
+          <button class="act act-view" onclick="viewBooking('${b.id}')">👁️</button>
+          <button class="act act-edit" onclick="editBooking('${b.id}')">✏️</button>
+          <button class="act act-del" onclick="deleteBooking('${b.id}')">🗑️</button>
+        </div></td>
+      </tr>`).join('');
+        }
+        let pg=`<span style="font-size:13px;color:var(--text-muted)">Showing ${Math.min((currentPage-1)*PAGE_SIZE+1,total)}–${Math.min(currentPage*PAGE_SIZE,total)} of ${total}</span><div style="display:flex;gap:6px;margin-left:auto">`;
+        for(let p=1;p<=pages;p++) pg+=`<button class="page-btn${p===currentPage?' active':''}" onclick="goPage(${p})">${p}</button>`;
+        pg+=`</div>`;
+        document.getElementById('pagination').innerHTML=pg;
+    }
+
+    function goPage(p){ currentPage=p; renderPage(); }
+
+    function generateBookingNo(){
+        const bookings = DB.get('bookings');
+        const num = bookings.length + 1;
+        return 'BK-' + String(num).padStart(3,'0');
+    }
+
+    function populateCustomers(selectedId=''){
+        const sel = document.getElementById('fCustomer');
+        const customers = DB.get('customers').filter(c=>c.status==='Active'&&c.role==='Vehicle Owner');
+        sel.innerHTML = `<option value="">Select customer…</option>` + customers.map(c=>`<option value="${c.id}" ${c.id==selectedId?'selected':''}>${c.name}</option>`).join('');
+    }
+
+    function loadVehicles(selectedId=''){
+        const cid = document.getElementById('fCustomer').value;
+        const sel = document.getElementById('fVehicle');
+        if(!cid){ sel.innerHTML='<option value="">Select vehicle…</option>'; return; }
+        const vehicles = DB.get('vehicles').filter(v=>v.customerId===cid&&v.status!=='Inactive');
+        sel.innerHTML = `<option value="">Select vehicle…</option>` + vehicles.map(v=>`<option value="${v.id}" ${v.id==selectedId?'selected':''}>${v.plate} – ${v.make} ${v.model}</option>`).join('');
+    }
+
+    function populateServices(selectedId=''){
+        const sel = document.getElementById('fService');
+        const services = DB.get('services').filter(s=>s.status==='Active');
+        sel.innerHTML = `<option value="">Select service…</option>` + services.map(s=>`<option value="${s.id}" ${s.id==selectedId?'selected':''}>${s.name} (Rs. ${Number(s.price).toLocaleString()})</option>`).join('');
+    }
+
+    function openModal(id=null){
+        editId=id; Validate.clearAll(document.getElementById('bForm'));
+        document.getElementById('conflictAlert').style.display='none';
+        populateCustomers(); populateServices();
+        // Set min date to today
+        document.getElementById('fDate').min = new Date().toISOString().slice(0,10);
+        if(id){
+            const b=DB.findById('bookings',id);
+            document.getElementById('modalTitle').textContent='Edit Booking';
+            populateCustomers(b.customerId);
+            loadVehicles(b.vehicleId);
+            populateServices(b.serviceId);
+            document.getElementById('fDate').value=b.date;
+            document.getElementById('fTime').value=b.time;
+            document.getElementById('fStatus').value=b.status;
+            document.getElementById('fNotes').value=b.notes||'';
+        } else {
+            document.getElementById('modalTitle').textContent='New Booking';
+            document.getElementById('bForm').reset();
+            loadVehicles();
+        }
+        document.getElementById('modal').classList.add('open');
+    }
+    function closeModal(){ document.getElementById('modal').classList.remove('open'); editId=null; }
+
+    function checkConflict(vehicleId, date, time, excludeId=null){
+        return DB.get('bookings').some(b=>
+            b.id!=excludeId && b.vehicleId===vehicleId && b.date===date && b.time===time && b.status!=='Cancelled'
+        );
+    }
+
+    function saveBooking(){
+        let ok=true;
+        ok=Validate.field(document.getElementById('fCustomer'),v=>Validate.required(v),'Customer required.')&&ok;
+        ok=Validate.field(document.getElementById('fVehicle'),v=>Validate.required(v),'Vehicle required.')&&ok;
+        ok=Validate.field(document.getElementById('fService'),v=>Validate.required(v),'Service required.')&&ok;
+        ok=Validate.field(document.getElementById('fDate'),v=>Validate.required(v),'Date required.')&&ok;
+        ok=Validate.field(document.getElementById('fTime'),v=>Validate.required(v),'Time required.')&&ok;
+        if(!ok) return;
+
+        const vid = document.getElementById('fVehicle').value;
+        const date = document.getElementById('fDate').value;
+        const time = document.getElementById('fTime').value;
+        document.getElementById('conflictAlert').style.display='none';
+        if(checkConflict(vid,date,time,editId)){
+            document.getElementById('conflictAlert').style.display='flex';
+            return;
+        }
+
+        const custEl=document.getElementById('fCustomer');
+        const vehEl=document.getElementById('fVehicle');
+        const servEl=document.getElementById('fService');
+        const customer=DB.findById('customers',custEl.value);
+        const vehicle=DB.findById('vehicles',vehEl.value);
+        const service=DB.findById('services',servEl.value);
+
+        const data={
+            customerName:customer?customer.name:'',
+            customerId:custEl.value,
+            vehicleId:vehEl.value,
+            vehicle:vehicle?`${vehicle.plate} ${vehicle.make} ${vehicle.model}`:'',
+            serviceId:servEl.value,
+            service:service?service.name:'',
+            servicePrice:service?service.price:'0',
+            date,time,
+            status:document.getElementById('fStatus').value,
+            notes:document.getElementById('fNotes').value.trim(),
+        };
+
+        if(editId){ DB.updateItem('bookings',editId,data); showToast('Booking updated!'); }
+        else { data.bookingNo=generateBookingNo(); DB.addItem('bookings',data); showToast('Booking created!'); }
+        closeModal(); renderStats(); renderPage();
+    }
+
+    function editBooking(id){ openModal(id); }
+    function deleteBooking(id){
+        if(!confirm('Cancel and delete this booking?')) return;
+        DB.deleteItem('bookings',id);
+        showToast('Booking deleted.','info');
+        renderStats(); renderPage();
+    }
+
+    function viewBooking(id){
+        viewingId=id;
+        const b=DB.findById('bookings',id);
+        document.getElementById('viewBody').innerHTML=`
+    <div style="text-align:center;margin-bottom:24px">
+      <div style="font-family:monospace;font-size:22px;font-weight:800;background:#f1f5f9;padding:10px 20px;border-radius:10px;display:inline-block;margin-bottom:10px">${b.bookingNo}</div><br>
+      <span class="badge ${statusColors[b.status]||'badge-neutral'}" style="font-size:14px;padding:6px 16px">${b.status}</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      ${[['👤 Customer',b.customerName],['🚗 Vehicle',b.vehicle||'—'],['🔧 Service',b.service],['💰 Price','Rs. '+Number(b.servicePrice||0).toLocaleString()],['📅 Date',b.date],['⏰ Time',b.time],['📝 Notes',b.notes||'None'],['📆 Booked On',new Date(b.createdAt).toLocaleDateString()]].map(([l,v])=>`<div style="background:var(--surface-alt);border-radius:8px;padding:12px 14px"><div style="font-size:12px;color:var(--text-muted);font-weight:600;margin-bottom:2px">${l}</div><div style="font-weight:600">${v}</div></div>`).join('')}
+    </div>`;
+        document.getElementById('viewModal').classList.add('open');
+    }
+    function closeView(){ document.getElementById('viewModal').classList.remove('open'); viewingId=null; }
+
+    function generateInvoiceFromBooking(){
+        if(!viewingId) return;
+        const b=DB.findById('bookings',viewingId);
+        if(b.status!=='Completed'){ showToast('Booking must be Completed to generate invoice.','error'); return; }
+        const amount=Number(b.servicePrice||0);
+        const tax=Math.round(amount*0.15);
+        const total=amount+tax;
+        const invoices=DB.get('invoices');
+        const num=invoices.length+1;
+        DB.addItem('invoices',{
+            invoiceNo:'INV-'+String(num).padStart(3,'0'),
+            bookingId:b.id, bookingNo:b.bookingNo,
+            customerId:b.customerId, customerName:b.customerName,
+            vehicle:b.vehicle, service:b.service,
+            amount:String(amount), tax:String(tax), total:String(total),
+            status:'Pending', paymentMethod:'Cash', date:new Date().toISOString().slice(0,10),
+        });
+        showToast('Invoice generated! View in Invoices.','success');
+        closeView();
+        setTimeout(()=>window.location.href='finance.html',1500);
+    }
+
+    function exportData(){
+        const data=getFiltered().map(({id,bookingNo,customerName,vehicle,service,date,time,status,notes,createdAt})=>({id,bookingNo,customer:customerName,vehicle,service,date,time,status,notes,createdAt}));
+        exportToCSV(data,'bookings');
+    }
+
+    renderStats(); renderPage();
+</script>
+</body>
+</html>
